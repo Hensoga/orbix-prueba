@@ -187,7 +187,7 @@ const BOT={
  kzn15:{sym:'USTEC',tf:'15m',k:'kz',name:'Kill Zones FVG · Nasdaq 15m',nota:'Reglas de KZ_START (bot de oro) probadas aparte en Nasdaq.'},
  stn1h:{sym:'USTEC',tf:'1h',k:'stoch',name:'Bollinger + estocástico · Nasdaq 1h',nota:'Reglas de STOCH_BB (bot de oro) probadas aparte en Nasdaq. Son pocas operaciones: la cifra es menos segura.'},
  kzd1h:{sym:'US30',tf:'1h',k:'kz',name:'Kill Zones FVG · Dow 1h',nota:'Reglas de KZ_START (bot de oro) probadas aparte en Dow Jones.'}};
-const lista=sym=>[['libre','Análisis libre (zonas del gráfico)'],...Object.entries(BOT).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(STR).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)'])];
+const lista=sym=>[['libre','Análisis libre (tendencia, soportes y resistencias)'],...Object.entries(BOT).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(STR).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)'])];
 const opciones=(el,l)=>el.innerHTML=l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 function levels(p){return `Entrada: ${f(p.entry)}<br>Stop (SL): ${f(p.stop)}<br>`+(p.tp.length?p.tp.map((t,i)=>`${p.tp.length>1?'TP'+(i+1):'Objetivo (TP)'}: ${f(t)} <small>(1:${(Math.abs(t-p.entry)/p.risk).toFixed(1)})</small>`).join('<br>'):'Sin objetivo fijo: se sale cuando el precio toca el stop, que va siguiendo la ganancia.')}
 async function velas(sym,tf,min){
@@ -241,18 +241,44 @@ async function bot(key){
   const info=`<span class="tag">Estrategia en prueba</span><p><b>${c.name}</b><br>${REGLA[c.k]}</p><p><small>${c.nota}</small></p><b>Simulación de estas reglas desde ${s.desde}</b><br>${s.n} operaciones · ${s.gana} % terminaron en ganancia<br>Ganancia media: ${s.cien} $ por cada 100 $ arriesgados<br>Últimos 12 meses: ${s.rec} $<br>Peor racha: ${s.racha} pérdidas seguidas${AVISO}<small>Se escogieron las que salieron bien entre muchas combinaciones probadas, así que parte del resultado puede ser suerte.</small>`;
   pinta(head,body,info,{plan,wait:[],p},b,lines,c.tf);
 }
+// Lectura del gráfico: tendencia, soportes, resistencias y planes. Solo usa velas cerradas.
+function lectura(b){const n=b.length,p=b[n-1].c;let s=0;for(let i=n-14;i<n;i++){const q=b[i-1].c;s+=Math.max(b[i].h,q)-Math.min(b[i].l,q)}const a=s/14;
+ const H=[],L=[];for(let i=3;i<n-3;i++){let h=true,l=true;for(let j=1;j<=3;j++){if(!(b[i].h>b[i-j].h&&b[i].h>=b[i+j].h))h=false;if(!(b[i].l<b[i-j].l&&b[i].l<=b[i+j].l))l=false}if(h)H.push(b[i].h);if(l)L.push(b[i].l)}
+ const u=b.slice(-30),pts=[...H,...L,Math.max(...u.map(x=>x.h)),Math.min(...u.map(x=>x.l))].sort((x,y)=>x-y),N=[];
+ for(const v of pts){const g=N[N.length-1];if(g&&v-g.lo<=.8*a){g.sum+=v;g.k++;g.hi=v}else N.push({lo:v,hi:v,sum:v,k:1})}
+ for(const g of N)g.p=g.sum/g.k;
+ // une niveles demasiado pegados (menos de 1,5 ATR)
+ for(let i=1;i<N.length;){const g=N[i-1],h=N[i];if(h.p-g.p<1.5*a){g.sum+=h.sum;g.k+=h.k;g.hi=h.hi;g.p=g.sum/g.k;N.splice(i,1)}else i++}
+ const sup=N.filter(g=>g.p<p-.3*a).reverse(),res=N.filter(g=>g.p>p+.3*a);
+ const sube=v=>v.length<2?0:v[v.length-1]>v[v.length-2]+.25*a?1:v[v.length-1]<v[v.length-2]-.25*a?-1:0,hh=sube(H),ll=sube(L);
+ const tend=hh>0&&ll>0?'alcista':hh<0&&ll<0?'bajista':hh<0&&ll>0?'en compresión':'lateral';
+ // objetivos: los siguientes niveles que den al menos 1 a 1
+ const metas=(d,e,risk,lv)=>{const t=lv.map(g=>g.p).filter(v=>(v-e)*d>=risk).slice(0,2);return t.length?t:[e+d*2*risk]};
+ const hacer=(d,tipo,e,sl,lv)=>{const risk=(e-sl)*d;return{d,tipo,entry:e,stop:sl,risk,tp:metas(d,e,risk,lv)}};
+ const plan={};
+ if(sup[0])plan.compra=hacer(1,'rebote',sup[0].p,sup[0].lo-.8*a,res);
+ if(res[0])plan.venta=hacer(-1,'rebote',res[0].p,res[0].hi+.8*a,sup);
+ if(res[0])plan.sube=hacer(1,'ruptura',res[0].hi+.2*a,res[0].p-a,res.slice(1));
+ if(sup[0])plan.baja=hacer(-1,'ruptura',sup[0].lo-.2*a,sup[0].p+a,sup.slice(1));
+ const pos=sup[0]&&res[0]?(p-sup[0].p)/(res[0].p-sup[0].p):null;
+ return{p,a,tend,sup:sup.slice(0,3),res:res.slice(0,3),plan,pos}}
 // ---------- análisis libre
 async function libre(sym,tf){
-  const all={};for(const t of [...new Set([tf,'4h'])])all[t]=(await velas(sym,t,100)).slice(-170);
-  const b=all[tf],A=atrs(b),p=b[b.length-1].c,a=A[b.length-1],now=b[b.length-1].t+SEC[tf];DEC=decimales(p);
-  const sinTocar=zonesOf(b,tf).filter(z=>z.die>now&&!b.some(x=>x.t>=z.born&&(z.d>0?x.l<=z.hi:x.h>=z.lo)));
-  const cerca=d=>sinTocar.filter(z=>z.d===d&&(d>0?z.hi<p:z.lo>p)).sort((x,y)=>d>0?y.hi-x.hi:x.lo-y.lo)[0];
-  const walls=Object.entries(all).flatMap(([t,v])=>zonesOf(v,t));
-  const planes=[1,-1].map(d=>{const z=cerca(d);if(!z)return null;const e=d>0?z.hi:z.lo;return{...plan(walls,b,b.length,d,e,stopOf(z,d,d>0?z.lo:z.hi,a,{stop:'zona'}),{exit:'tercios'}),zone:z}}).filter(Boolean).sort((x,y)=>Math.abs(x.entry-p)-Math.abs(y.entry-p));
-  const head=`<div class="v ESPERAR">${planes.length?'ZONAS A VIGILAR':'SIN ZONAS'}</div><p>${planes.length?'Espere a que el precio llegue a la zona y confirme con un martillo o una vela envolvente.':'No hay zonas sin tocar cerca en esta temporalidad. Pruebe otra.'}</p>`;
-  const body=planes.map((q,i)=>`<b class="${q.d>0?'COMPRA':'VENTA'}">${i===0?'Más cercana: ':''}posible ${q.d>0?'compra':'venta'} en ${q.zone.kind}</b><br><small>Zona: ${f(q.zone.lo)} a ${f(q.zone.hi)}</small><br>${levels(q)}`).join('<hr>');
-  const info='<p class="warn">Esto es un análisis de niveles, no una estrategia probada: en las pruebas, entrar solo porque el precio tocó la zona no fue rentable. No es recomendación de inversión.</p>';
-  pinta(head,body,info,{plan:planes[0]||null,wait:planes.map(q=>q.zone),p},b,[],tf);
+  const b=(await velas(sym,tf,100)).slice(-170),L=lectura(b),p=L.p,now=b[b.length-1].t+SEC[tf];DEC=decimales(p);
+  const P=L.plan,s1=L.sup[0],r1=L.res[0];
+  const sitio=L.pos==null?(r1?'El precio está en el mínimo del tramo: no hay soporte debajo.':'El precio está en el máximo del tramo: no hay resistencia encima.'):L.pos<=.3?'El precio está cerca del soporte: mire la compra.':L.pos>=.7?'El precio está cerca de la resistencia: mire la venta.':'El precio está en la mitad del rango: mejor esperar a que llegue a un extremo.';
+  const head=`<div class="v ESPERAR">TENDENCIA ${L.tend.toUpperCase()}</div><p>${sitio}</p><p>${r1?'Resistencia: <b>'+L.res.map(g=>f(g.p)).join(' · ')+'</b><br>':''}${s1?'Soporte: <b>'+L.sup.map(g=>f(g.p)).join(' · ')+'</b>':''}</p>`;
+  const bloque=(q,titulo,como)=>q?`<b class="${q.d>0?'COMPRA':'VENTA'}">${titulo}</b><br><small>${como}</small><br>${levels(q)}`:'';
+  const body=[bloque(P.compra,'Compra en el soporte','Solo si llega y deja una vela de rechazo alcista.'),
+    bloque(P.venta,'Venta en la resistencia','Solo si llega y deja una vela de rechazo bajista.'),
+    bloque(P.sube,'Compra por ruptura',r1?'Solo si una vela cierra por encima de '+f(P.sube?P.sube.entry:0)+'.':''),
+    bloque(P.baja,'Venta por ruptura',s1?'Solo si una vela cierra por debajo de '+f(P.baja?P.baja.entry:0)+'.':'')].filter(Boolean).join('<hr>');
+  const zonas=zonesOf(b,tf).filter(z=>z.die>now&&!b.some(x=>x.t>=z.born&&(z.d>0?x.l<=z.hi:x.h>=z.lo))&&(z.d>0?z.hi<p:z.lo>p));
+  const cerca=[1,-1].map(d=>zonas.filter(z=>z.d===d).sort((x,y)=>d>0?y.hi-x.hi:x.lo-y.lo)[0]).filter(Boolean);
+  const info=(cerca.length?'<p>Order blocks / FVG sin tocar:<br>'+cerca.map(z=>`${z.kind} de ${z.d>0?'compra':'venta'}: ${f(z.lo)} a ${f(z.hi)}`).join('<br>')+'</p>':'')+'<p class="warn">Esto es una lectura del gráfico, no una señal probada. Probamos estas entradas en el historial de 8 activos y, por sí solas, NO dieron ganancia (quedaron en cero o en pérdida leve, sin contar spread). Úselas como guía y decida usted. No es recomendación de inversión.</p>';
+  const lines=[...L.sup.slice(0,2).map(g=>({a:b.map(()=>g.p),c:'#1fbf6a'})),...L.res.slice(0,2).map(g=>({a:b.map(()=>g.p),c:'#ff6b6b'}))];
+  const plan=L.pos!=null&&L.pos<=.3?P.compra:L.pos!=null&&L.pos>=.7?P.venta:null;
+  pinta(head,body,info,{plan:plan||null,wait:cerca.filter(z=>Math.abs((z.d>0?z.hi:z.lo)-p)<6*L.a),p},b,lines,tf);
 }
 const pon=()=>{opciones($('s'),lista($('a').value));ver()};
 const ver=()=>$('tfbox').style.display=$('s').value==='libre'?'':'none';
