@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Orbix · prueba oro</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Orbix · estrategias en prueba</title>
 <style>
 body{margin:0;background:#0b0f0d;color:#e8f0ea;font:16px/1.5 system-ui,sans-serif}
 main{max-width:560px;margin:0 auto;padding:20px}
@@ -8,109 +8,141 @@ button{background:#1fbf6a;color:#04130a;font-weight:700;cursor:pointer}
 .box{background:#141b17;border:1px solid #2c3a31;border-radius:12px;padding:14px;margin:12px 0}
 .v{font-size:30px;font-weight:800;text-align:center}.COMPRAR{color:#1fbf6a}.VENDER{color:#ff6b6b}.ESPERAR{color:#f2c14e}
 .warn{color:#f2c14e}small{color:#93a69a}
+.COMPRA{color:#1fbf6a}.VENTA{color:#ff6b6b}.tag{display:inline-block;border:1px solid #f2c14e;color:#f2c14e;border-radius:20px;padding:0 10px;font-size:13px}
+#s{max-width:100%}
 </style></head><body><main>
-<h1>Orbix · prueba con datos en vivo</h1>
-<p><small>Sin IA todavía: el cálculo es por reglas fijas. Prueba educativa, no es recomendación de inversión. Datos: biquote (indicativos, pueden diferir de XM).</small></p>
-<select id="s"><option value="XAUUSD">Oro (XAUUSD)</option><option value="BTCUSD">Bitcoin (para probar en fin de semana)</option></select>
-<select id="t"><option>5m</option><option selected>15m</option><option>1h</option><option>4h</option></select>
+<h1>Orbix · estrategias en prueba</h1>
+<p><small>Sin IA todavía: el cálculo es por reglas fijas. Prueba educativa, no es recomendación de inversión. Datos: biquote (indicativos, pueden diferir de su broker).</small></p>
+<select id="s"><option value="oro1">Oro 1h · martillo · 3 TP</option><option value="btc1">Bitcoin 1h · martillo · TP 1:2</option></select>
 <button id="go">Analizar</button>
 <div id="out"></div>
 </main>
 <script>
-const $=id=>document.getElementById(id);
-const ema=(a,n)=>{const k=2/(n+1);let e=a.slice(0,n).reduce((x,y)=>x+y,0)/n;for(let i=n;i<a.length;i++)e=a[i]*k+e*(1-k);return e};
-function analyze(b){
-  const n=b.length,c=b.map(x=>x.close),last=b[n-1],p=last.close;
-  const tr=b.slice(1).map((x,i)=>Math.max(x.high-x.low,Math.abs(x.high-b[i].close),Math.abs(x.low-b[i].close)));
-  const atr=tr.slice(-14).reduce((x,y)=>x+y,0)/14;
-  const e50=ema(c,50),e200=ema(c,100);
-  const trend=p>e50&&e50>e200?'alcista':p<e50&&e50<e200?'bajista':'sin dirección clara';
-  const hi=[],lo=[];
-  for(let i=3;i<n-3;i++){const w=b.slice(i-3,i+4);
-    if(b[i].high===Math.max(...w.map(x=>x.high)))hi.push(b[i].high);
-    if(b[i].low===Math.min(...w.map(x=>x.low)))lo.push(b[i].low)}
-  const res=hi.filter(x=>x>p).sort((a,z)=>a-z)[0],sup=lo.filter(x=>x<p).sort((a,z)=>z-a)[0];
-  const fvg=[],ob=[];
-  for(let i=Math.max(2,n-150);i<n;i++){
-    const after=b.slice(i+1),used=(z,d,left)=>{for(const x of after){if(d>0?x.low>z.hi:x.high<z.lo)left=true;else if(left)return true}return false};
-    if(b[i].low>b[i-2].high){const z={dir:1,lo:b[i-2].high,hi:b[i].low,i:i-2};if(!used(z,1,true))fvg.push(z)}
-    if(b[i].high<b[i-2].low){const z={dir:-1,lo:b[i].high,hi:b[i-2].low,i:i-2};if(!used(z,-1,true))fvg.push(z)}
-    const move=b[i].close-b[i].open;
-    if(Math.abs(move)>1.5*atr){const d=Math.sign(move);
-      for(let j=i-1;j>=Math.max(0,i-6);j--){if(Math.sign(b[j].close-b[j].open)===-d){
-        const z={dir:d,lo:b[j].low,hi:b[j].high,i:j};
-        if(!after.some(x=>d>0?x.close<z.lo:x.close>z.hi)&&!used(z,d,d>0?b[i].close>z.hi:b[i].close<z.lo))ob.push(z);break}}}
+const SEC={'1h':3600,'4h':14400};
+const STR={
+ oro1:{sym:'XAUUSD',tf:'1h',conf:'martillo',stop:'mecha',walls:['1h','4h'],exit:'tercios',name:'Oro 1h · martillo'},
+ btc1:{sym:'BTCUSD',tf:'1h',conf:'martillo',stop:'zona',walls:['1h','4h'],exit:'dos',name:'Bitcoin 1h · martillo'}};
+function atrs(b){const tr=[],out=[];for(let i=0;i<b.length;i++){const x=b[i],p=i?b[i-1].c:x.o;tr.push(Math.max(x.h-x.l,Math.abs(x.h-p),Math.abs(x.l-p)));const s=tr.slice(-14);out.push(s.reduce((a,c)=>a+c,0)/s.length)}return out}
+function zonesOf(b,tf){const z=[],dur=SEC[tf],A=atrs(b);
+  for(let i=20;i<b.length;i++){const born=b[i].t+dur,die=born+150*dur,a=A[i];
+    if(b[i].l>b[i-2].h)z.push({d:1,lo:b[i-2].h,hi:b[i].l,born,die,t:b[i-2].t,kind:'FVG'});
+    if(b[i].h<b[i-2].l)z.push({d:-1,lo:b[i].h,hi:b[i-2].l,born,die,t:b[i-2].t,kind:'FVG'});
+    const mv=b[i].c-b[i].o;
+    if(Math.abs(mv)>1.5*a){const d=Math.sign(mv);for(let j=i-1;j>=i-6;j--)if(Math.sign(b[j].c-b[j].o)===-d){z.push({d,lo:b[j].l,hi:b[j].h,born,die,t:b[j].t,kind:'order block'});break}}
+  }return z}
+const hammer=(b,i,d)=>{const x=b[i],body=Math.abs(x.c-x.o),r=x.h-x.l,up=x.h-Math.max(x.o,x.c),dn=Math.min(x.o,x.c)-x.l;if(!r)return false;
+  return d>0?dn>=2*body&&up<=0.25*r&&dn>=0.5*r:up>=2*body&&dn<=0.25*r&&up>=0.5*r};
+const engulf=(b,i,d)=>{const x=b[i],p=b[i-1];return d*(x.c-x.o)>0&&d*(p.c-p.o)<0&&d*(x.c-p.o)>=0&&d*(p.c-x.o)>=0&&Math.abs(x.c-x.o)>Math.abs(p.c-p.o)};
+function scan(b,A,zones,cfg){const out=[];zones=[...zones].sort((a,z)=>a.born-z.born);let next=0,live=[];
+  for(let i=20;i<b.length;i++){const x=b[i];
+    while(next<zones.length&&zones[next].born<=x.t)live.push({...zones[next++],touch:-1});
+    const keep=[];
+    for(const z of live){if(x.t>=z.die)continue;const d=z.d;
+      if(z.touch<0){if(d>0?x.l<=z.hi:x.h>=z.lo){z.touch=i;z.ext=d>0?x.l:x.h}else{keep.push(z);continue}}
+      z.ext=d>0?Math.min(z.ext,x.l):Math.max(z.ext,x.h);
+      const a=A[i];
+      if(d>0?x.c<z.lo-0.25*a:x.c>z.hi+0.25*a)continue;
+      const ham=hammer(b,i,d),ok=cfg.conf==='martillo'?ham:ham||engulf(b,i,d);
+      if(ok){out.push({i:i+1,d,z,vela:ham?'martillo':'envolvente',stop:stopOf(z,d,z.ext,a,cfg)});continue}
+      if(i-z.touch<3)keep.push(z);
+    }
+    live=keep;
   }
-  const near=(list,d)=>list.filter(z=>z.dir===d&&(d>0?z.lo<p:z.hi>p)).sort((a,z)=>d>0?z.hi-a.hi:a.lo-z.lo)[0];
-  const zones={obB:near(ob,1),obS:near(ob,-1),fvgB:near(fvg,1),fvgS:near(fvg,-1)};
-  const r=b.slice(-20),range=Math.max(...r.map(x=>x.high))-Math.min(...r.map(x=>x.low));
-  const acc=range<3.5*atr;
-  const d=trend==='alcista'?1:trend==='bajista'?-1:0;
-  const pick=dir=>{
-    const ok=e=>dir>0?e<p-0.5*atr:e>p+0.5*atr;
-    const best=[[dir>0?zones.obB:zones.obS,'order block'],[dir>0?zones.fvgB:zones.fvgS,'FVG']].map(([z,name])=>{if(!z)return;
-      const entry=[dir>0?z.hi:z.lo,(z.hi+z.lo)/2].find(ok);
-      if(entry!==undefined)return{dir,z,src:name,entry,stop:dir>0?z.lo-0.5*atr:z.hi+0.5*atr}}).filter(Boolean).sort((a,z)=>Math.abs(a.entry-p)-Math.abs(z.entry-p))[0];
-    if(best)return best;
-    const lv=(dir>0?lo:hi).filter(e=>ok(e)&&!b.slice(b.map(x=>dir>0?x.low:x.high).lastIndexOf(e)+4).some(x=>dir>0?x.low<=e:x.high>=e)).sort((a,z)=>dir>0?z-a:a-z)[0];
-    return lv===undefined?null:{dir,z:null,src:dir>0?'soporte':'resistencia',entry:lv,stop:lv-dir*0.75*atr};
-  };
-  const nearest=()=>[pick(1),pick(-1)].filter(Boolean).sort((a,z)=>Math.abs(a.entry-p)-Math.abs(z.entry-p))[0]||null;
-  const c0=d?pick(d)||pick(-d):nearest();
-  let verdict='ESPERAR',why='No hay niveles cercanos para esperar una entrada.',plan=null;
-  if(c0){
-    const side=c0.dir>0?'compra':'venta';
-    if(!d)why='Sin tendencia clara. Este es el nivel sin retestear más cercano donde esperar una reacción.';
-    else if(c0.dir!==d)why='Tendencia '+trend+', pero no hay nivel a favor. Este nivel es contra la tendencia.';
-    else why='Tendencia '+trend+'. Espera a que el precio llegue a la entrada.';
-    plan={side,src:c0.src,entry:c0.entry,stop:c0.stop,target:c0.entry+c0.dir*2*Math.abs(c0.entry-c0.stop)};
-  }
-  return{p,atr,e50,e200,trend,res,sup,zones,acc,verdict,why,plan,time:last.openTime};
-}
-const f=x=>x==null?'no hay':x.toFixed(2),fz=z=>z?f(z.lo)+' a '+f(z.hi):'no hay';
+  return{signals:out.sort((a,z)=>a.i-z.i),live:live.concat(zones.slice(next).map(z=>({...z,touch:-1})))}}
+function stopOf(z,d,ext,a,cfg){return cfg.stop==='mecha'?ext-d*0.2*a:d>0?Math.min(z.lo,ext)-0.5*a:Math.max(z.hi,ext)+0.5*a}
+// objetivos: order blocks y FVG contrarios que el precio no ha tocado antes de la entrada
+function targets(walls,b,idx,d,fill,stop){const risk=d*(fill-stop),end=idx<b.length?b[idx].t:Infinity,now=idx<b.length?b[idx].t:b[b.length-1].t+1;
+  const l=walls.filter(w=>{if(w.d!==-d||w.born>now||w.die<=now)return false;const edge=w.d>0?w.hi:w.lo;if(d*(edge-fill)<0.8*risk)return false;
+      for(let j=0;j<b.length&&b[j].t<end;j++)if(b[j].t>=w.born&&(w.d>0?b[j].l<=w.hi:b[j].h>=w.lo))return false;return true})
+    .map(w=>d*((w.d>0?w.hi:w.lo)-fill)/risk).sort((a,z)=>a-z);
+  const u=[];for(const r of l)if(!u.length||r-u[u.length-1]>=0.5)u.push(r);
+  for(let k=u.length;k<3;k++)u.push(k?u[k-1]+1:1);
+  return u.slice(0,3).map(r=>fill+d*Math.min(r,6)*risk)}
+function plan(walls,b,idx,d,fill,stop,cfg){const risk=d*(fill-stop);
+  const tp=cfg.exit==='dos'?[fill+d*2*risk]:targets(walls,b,idx,d,fill,stop);
+  return{d,entry:fill,stop,risk,tp,parts:tp.map(()=>1/tp.length),be:cfg.exit==='be'}}
+// sigue una operacion desde la vela idx; si stop y TP caen en la misma vela cuenta el stop
+function follow(b,p,st,j){const x=b[j],d=p.d;
+  if(d>0?x.l<=st.stop:x.h>=st.stop){const ex=j>st.from&&d*(x.o-st.stop)<0?x.o:st.stop;st.R+=st.left*d*(ex-p.entry)/p.risk;st.done=true;st.out='stop';return st}
+  while(st.k<p.tp.length){if(d>0?x.h>=p.tp[st.k]:x.l<=p.tp[st.k]){st.R+=p.parts[st.k]*d*(p.tp[st.k]-p.entry)/p.risk;st.left-=p.parts[st.k];st.k++;if(p.be&&st.k===1)st.stop=p.entry}else break}
+  if(st.left<1e-9){st.done=true;st.out='tp'}
+  return st}
+const newState=(p,from)=>({stop:p.stop,left:1,R:0,k:0,from,done:false});
+function engine(b,wallBars,cfg){
+  const A=atrs(b),zs=zonesOf(b,cfg.tf),walls=cfg.walls.flatMap(tf=>zonesOf(wallBars[tf],tf));
+  const{signals,live}=scan(b,A,zs,cfg),last=b[b.length-1],p=last.c,a=A[b.length-1];
+  let busy=-1,open=null;
+  for(const s of signals){if(s.i<=busy||(open&&!open.st.done))continue;
+    if(s.i>=b.length){const fill=p;if(!(s.d*(fill-s.stop)>0))continue;return{state:'entrar',p,plan:plan(walls,b,b.length,s.d,fill,s.stop,cfg),signal:s}}
+    const fill=b[s.i].o;if(!(s.d*(fill-s.stop)>0))continue;
+    const pl=plan(walls,b,s.i,s.d,fill,s.stop,cfg),st=newState(pl,s.i);
+    for(let j=s.i;j<b.length&&!st.done;j++)follow(b,pl,st,j);
+    if(st.done){busy=st.done&&s.i;for(let j=s.i,q=newState(pl,s.i);j<b.length;j++){follow(b,pl,q,j);if(q.done){busy=j;break}}}
+    else open={st,plan:pl,signal:s,when:b[s.i].t}}
+  if(open)return{state:'en curso',p,plan:open.plan,st:open.st,signal:open.signal,when:open.when};
+  // zonas en espera: la mas cercana de cada lado (o ya tocada, esperando la vela)
+  const wait=[1,-1].map(d=>live.filter(z=>z.d===d&&(d>0?p>=z.lo-0.25*a:p<=z.hi+0.25*a)).sort((x,y)=>(x.touch<0)-(y.touch<0)||Math.abs((d>0?x.hi:x.lo)-p)-Math.abs((d>0?y.hi:y.lo)-p))[0]).filter(Boolean)
+    .sort((x,y)=>Math.abs((x.d>0?x.hi:x.lo)-p)-Math.abs((y.d>0?y.hi:y.lo)-p));
+  let guide=null;const z=wait[0];
+  if(z){const d=z.d,edge=d>0?z.hi:z.lo,entry=z.touch<0?edge:p,ext=z.touch<0?(d>0?z.lo:z.hi):z.ext,stop=stopOf(z,d,ext,a,cfg);
+    if(d*(entry-stop)>0)guide={...plan(walls,b,b.length,d,entry,stop,cfg),zone:z}}
+  return{state:'esperar',p,wait,plan:guide,atr:a}}
+
+const STATS={
+ oro1:{n:366,desde:'junio 2024',gana:36,cien:31,rec:19,tp:'46 · 34 · 28',racha:10,regla:'El precio toca por primera vez un order block o FVG de 1h y aparece un martillo (compra) o martillo invertido (venta). Stop detrás de la mecha. Se cierra un tercio en cada TP; el stop no se mueve.'},
+ btc1:{n:365,desde:'abril 2025',gana:38,cien:15,rec:19,tp:null,racha:11,regla:'El precio toca por primera vez un order block o FVG de 1h y aparece un martillo (compra) o martillo invertido (venta). Stop detrás de la zona. Un solo objetivo: el doble del riesgo (1:2).'}};
+const $=id=>document.getElementById(id),f=x=>x.toFixed(2);
+const hora=t=>new Date(t*1000).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function levels(p){return `Entrada: ${f(p.entry)}<br>Stop (SL): ${f(p.stop)}<br>`+p.tp.map((t,i)=>`${p.tp.length>1?'TP'+(i+1):'Objetivo (TP)'}: ${f(t)} <small>(1:${(Math.abs(t-p.entry)/p.risk).toFixed(1)})</small>`).join('<br>')}
 function draw(r,b){
-  const zs=[['OB compra',r.zones.obB,'31,191,106'],['OB venta',r.zones.obS,'255,107,107'],['FVG alcista',r.zones.fvgB,'80,160,255'],['FVG bajista',r.zones.fvgS,'242,193,78']].filter(x=>x[1]);
-  const n=b.length,old=Math.min(n,...zs.map(x=>x[1].i)),first=Math.max(0,n-Math.min(160,Math.max(70,n-old+5))),v=b.slice(first);
+  const p=r.plan,zs=(r.signal?[r.signal.z]:r.wait).filter(Boolean);
+  const n=b.length,old=zs.length?zs.map(z=>{const i=b.findIndex(x=>x.t>=z.t);return i<0?n:i}):[n];
+  const first=Math.max(0,n-Math.min(160,Math.max(70,n-Math.min(...old)+5))),v=b.slice(first);
   const cv=$('ch'),W=cv.clientWidth,H=360,dp=window.devicePixelRatio||1;cv.width=W*dp;cv.height=H*dp;
   const g=cv.getContext('2d');g.scale(dp,dp);
-  let hi=Math.max(...v.map(x=>x.high),...zs.map(x=>x[1].hi)),lo=Math.min(...v.map(x=>x.low),...zs.map(x=>x[1].lo));
-  if(r.plan){hi=Math.max(hi,r.plan.stop,r.plan.target);lo=Math.min(lo,r.plan.stop,r.plan.target)}
-  const pad=(hi-lo)*.05||1;hi+=pad;lo-=pad;
-  const R=72,xe=W-R-34,w=xe/v.length,y=p=>(hi-p)/(hi-lo)*(H-20)+4,x=i=>(i-first)*w;
+  const all=[...v.map(x=>x.h),...v.map(x=>x.l),...zs.flatMap(z=>[z.lo,z.hi]),...(p?[p.entry,p.stop,...p.tp]:[])];
+  let hi=Math.max(...all),lo=Math.min(...all);const pad=(hi-lo)*.05||1;hi+=pad;lo-=pad;
+  const R=78,xe=W-R-30,w=xe/v.length,y=q=>(hi-q)/(hi-lo)*(H-20)+4,x=t=>{const i=v.findIndex(k=>k.t>=t);return (i<0?v.length:i)*w};
   g.font='11px system-ui';
-  for(const[name,z,c]of zs){const x0=Math.max(0,x(z.i));g.fillStyle=`rgba(${c},.22)`;g.fillRect(x0,y(z.hi),xe-x0,Math.max(2,y(z.lo)-y(z.hi)));g.strokeStyle=`rgb(${c})`;g.strokeRect(x0,y(z.hi),xe-x0,Math.max(2,y(z.lo)-y(z.hi)));}
-  v.forEach((k,i)=>{const col=k.close>=k.open?'#1fbf6a':'#ff6b6b',cx=i*w+w/2;g.strokeStyle=g.fillStyle=col;g.beginPath();g.moveTo(cx,y(k.high));g.lineTo(cx,y(k.low));g.stroke();g.fillRect(i*w+w*.15,y(Math.max(k.open,k.close)),w*.7,Math.max(1,Math.abs(y(k.open)-y(k.close))))});
-  for(const[name,z,c]of zs){g.fillStyle=`rgb(${c})`;g.fillText(name,Math.max(2,Math.min(x(z.i),W-R-70)),y(z.hi)-3)}
-  g.fillStyle='#93a69a';for(let k=0;k<5;k++){const p=lo+(hi-lo)*(k+.5)/5;if(![r.p,...(r.plan?[r.plan.entry,r.plan.stop,r.plan.target]:[])].some(u=>Math.abs(y(u)-y(p))<15))g.fillText(p.toFixed(2),W-R+4,y(p)+4)}
-  g.fillStyle='#e8f0ea';if(!r.plan||![r.plan.entry,r.plan.stop,r.plan.target].some(u=>Math.abs(y(u)-y(r.p))<14))g.fillText(r.p.toFixed(2),W-R+4,y(r.p)+4);g.setLineDash([3,3]);g.strokeStyle='#e8f0ea';g.beginPath();g.moveTo(0,y(r.p));g.lineTo(xe,y(r.p));g.stroke();g.setLineDash([]);
-  const q=r.plan;
-  if(q){const x0=xe+6,bw=20,z0=zs.map(a=>a[1]).find(z=>q.entry>=z.lo&&q.entry<=z.hi),from=z0?Math.max(0,x(z0.i)):0;
+  for(const z of zs){const c=z.d>0?'31,191,106':'255,107,107',x0=x(z.t);g.fillStyle=`rgba(${c},.22)`;g.strokeStyle=`rgb(${c})`;const h=Math.max(2,y(z.lo)-y(z.hi));g.fillRect(x0,y(z.hi),xe-x0,h);g.strokeRect(x0,y(z.hi),xe-x0,h)}
+  v.forEach((k,i)=>{const col=k.c>=k.o?'#1fbf6a':'#ff6b6b',cx=i*w+w/2;g.strokeStyle=g.fillStyle=col;g.beginPath();g.moveTo(cx,y(k.h));g.lineTo(cx,y(k.l));g.stroke();g.fillRect(i*w+w*.15,y(Math.max(k.o,k.c)),w*.7,Math.max(1,Math.abs(y(k.o)-y(k.c))))});
+  for(const z of zs){g.fillStyle=z.d>0?'#1fbf6a':'#ff6b6b';g.fillText(z.kind+(z.d>0?' compra':' venta'),Math.max(2,Math.min(x(z.t),xe-110)),y(z.hi)-3)}
+  g.setLineDash([3,3]);g.strokeStyle='#93a69a';g.beginPath();g.moveTo(0,y(r.p));g.lineTo(xe,y(r.p));g.stroke();g.setLineDash([]);
+  if(p){const x0=xe+5,bw=18,far=p.tp[p.tp.length-1];
     const box=(a,z,c)=>{g.fillStyle=`rgba(${c},.55)`;g.fillRect(x0,Math.min(y(a),y(z)),bw,Math.abs(y(a)-y(z)))};
-    box(q.entry,q.target,'31,191,106');box(q.entry,q.stop,'255,107,107');
-    g.setLineDash([5,3]);g.strokeStyle='#ffffff';g.lineWidth=1.5;g.beginPath();g.moveTo(from,y(q.entry));g.lineTo(x0+bw,y(q.entry));g.stroke();g.setLineDash([]);g.lineWidth=1;
-    const tag=(txt,py,col)=>{g.fillStyle=col;g.fillRect(x0+bw+2,py-7,W-x0-bw-2,14);g.fillStyle='#04130a';g.fillText(txt,x0+bw+4,py+4)};
-    tag('TP '+f(q.target),y(q.target),'#1fbf6a');tag('SL '+f(q.stop),y(q.stop),'#ff6b6b');tag('E '+f(q.entry),y(q.entry),'#ffffff')}
-  g.fillStyle='#e8f0ea';g.fillText(!q?'Sin entrada por ahora':r.verdict==='ESPERAR'?'Posible '+q.side+' en '+q.src+' (esperar)':'Señal de '+q.side+' en '+q.src,2,12);
-  const t=k=>new Date(k.openTime).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-  g.fillStyle='#93a69a';g.fillText(t(v[0]),2,H-3);const e=t(v[v.length-1]);g.fillText(e,W-R-g.measureText(e).width,H-3);
+    box(p.entry,far,'31,191,106');box(p.entry,p.stop,'255,107,107');
+    g.setLineDash([5,3]);g.strokeStyle='#fff';g.beginPath();g.moveTo(zs[0]?x(zs[0].t):0,y(p.entry));g.lineTo(x0+bw,y(p.entry));g.stroke();g.setLineDash([]);
+    const used=[];const tags=[['E ',p.entry,'#ffffff'],['SL ',p.stop,'#ff6b6b'],...p.tp.map((t,i)=>[p.tp.length>1?'TP'+(i+1)+' ':'TP ',t,'#1fbf6a'])].map(a=>({txt:a[0]+f(a[1]),yy:y(a[1]),col:a[2]})).sort((a,z)=>a.yy-z.yy);
+    let prev=-99;for(const t of tags){t.yy=Math.max(t.yy,prev+14);prev=t.yy}
+    for(const t of tags){g.fillStyle=t.col;g.fillRect(x0+bw+2,t.yy-7,W-x0-bw-2,13);g.fillStyle='#04130a';g.fillText(t.txt,x0+bw+4,t.yy+3.5)}
+  }else{g.fillStyle='#e8f0ea';g.fillText(f(r.p),W-R+4,y(r.p)+4)}
+  g.fillStyle='#93a69a';g.fillText(hora(v[0].t),2,H-3);const e=hora(v[v.length-1].t);g.fillText(e,xe-g.measureText(e).width,H-3);
 }
-function render(r,tf,bars){
-  const mins={'5m':5,'15m':15,'1h':60,'4h':240}[tf],age=(Date.now()-Date.parse(r.time))/60000;
-  const stale=age>mins*3?'<p class="warn">Atención: la última vela es antigua (mercado cerrado o datos detenidos). No sirve para entrar ahora.</p>':'';
-  $('out').innerHTML=`<div class="box"><div class="v ${r.verdict}">${r.verdict}</div><p>${r.why}</p>${stale}</div>
-  ${r.plan?`<div class="box"><b>${r.verdict==='ESPERAR'?'Posible entrada':'Entrada'} de ${r.plan.side} · ${r.plan.src}</b><br>Entrada: ${f(r.plan.entry)}<br>Stop: ${f(r.plan.stop)}<br>Objetivo (1:2): ${f(r.plan.target)}</div>`:''}
-  <div class="box"><canvas id="ch" style="width:100%;height:360px;display:block"></canvas><small>Cajas: verde = order block de compra, rojo = order block de venta, azul = FVG alcista, amarillo = FVG bajista. Solo se muestra la zona más cercana de cada tipo que el precio todavía no ha vuelto a tocar.</small></div>
-  <div class="box">Precio: ${f(r.p)}<br>Tendencia: ${r.trend}<br>Soporte: ${f(r.sup)}<br>Resistencia: ${f(r.res)}<br>Order block de compra: ${fz(r.zones.obB)}<br>Order block de venta: ${fz(r.zones.obS)}<br>FVG alcista: ${fz(r.zones.fvgB)}<br>FVG bajista: ${fz(r.zones.fvgS)}<br>Acumulación (20 velas): ${r.acc?'sí':'no'}<br><small>Última vela cerrada: ${new Date(r.time).toLocaleString('es')}</small></div>`;
-  draw(r,bars);
+function render(key,r,b){
+  const s=STATS[key],last=b[b.length-1],age=Date.now()/1000-last.t;
+  const stale=age>3*3600?'<p class="warn">Atención: la última vela es antigua (mercado cerrado o datos detenidos). No sirve para entrar ahora.</p>':'';
+  let head,body='';
+  if(r.state==='entrar'){const side=r.plan.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>La vela de confirmación (${r.signal.vela}) acaba de cerrar en un ${r.signal.z.kind}.</p>`;body=`<b>Entrada ahora, al precio actual</b><br>${levels(r.plan)}`}
+  else if(r.state==='en curso'){const side=r.plan.d>0?'COMPRA':'VENTA';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side.toLowerCase()} que ya empezó el ${hora(r.when)}${r.st.k?' y ya tocó TP'+r.st.k:''}. Entrar tarde cambia el riesgo.</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(r.plan)}`}
+  else{head=`<div class="v ESPERAR">ESPERAR</div>`+(r.plan?`<p>${r.plan.zone.touch<0?'Espera a que el precio llegue a la zona y deje un martillo'+(r.plan.d<0?' invertido':'')+'. Sin vela de confirmación no hay entrada.':'El precio ya está en la zona. Falta la vela de confirmación.'}</p>`:'<p>No hay una zona sin tocar para esperar.</p>');
+    if(r.plan)body=`<b>Posible ${r.plan.d>0?'compra':'venta'} en ${r.plan.zone.kind}</b><br><small>Zona: ${f(r.plan.zone.lo)} a ${f(r.plan.zone.hi)}. Niveles aproximados: se fijan cuando cierre la vela.</small><br>${levels(r.plan)}`}
+  $('out').innerHTML=`<div class="box">${head}${stale}</div>${body?`<div class="box">${body}</div>`:''}
+  <div class="box"><canvas id="ch" style="width:100%;height:360px;display:block"></canvas><small>Precio: ${f(r.p)} · Última vela cerrada: ${hora(last.t)}</small></div>
+  <div class="box"><span class="tag">Estrategia en prueba</span><p>${s.regla}</p><b>Resultados simulados desde ${s.desde}</b><br>${s.n} operaciones · ${s.gana} % terminaron en ganancia<br>Ganancia media: ${s.cien} $ por cada 100 $ arriesgados<br>En el tramo más reciente: ${s.rec} $<br>${s.tp?'Llegaron a TP1 · TP2 · TP3: '+s.tp+' %<br>':''}Peor racha: ${s.racha} pérdidas seguidas<p class="warn">Las cifras NO incluyen spread ni comisiones: reste los de su broker. Son simulaciones con historial, no resultados reales, y no garantizan ganancias.</p></div>`;
+  draw(r,b);
+}
+async function velas(sym,tf){
+  const res=await fetch(`https://biquote.io/api/${sym}/ohlc?interval=${tf}&limit=500`);
+  if(!res.ok)throw new Error('el servicio respondió '+res.status);
+  const b=(await res.json()).bars.filter(x=>!x.isOpen).map(x=>({t:Date.parse(x.openTime)/1000,o:x.open,h:x.high,l:x.low,c:x.close})).sort((a,z)=>a.t-z.t);
+  if(b.length<150)throw new Error('llegaron solo '+b.length+' velas de '+tf);
+  return b.slice(-170);
 }
 $('go').onclick=async()=>{
-  const s=$('s').value,tf=$('t').value;$('out').textContent='Trayendo precios…';
+  const key=$('s').value,cfg=STR[key];$('out').textContent='Trayendo precios…';
   try{
-    const res=await fetch(`https://biquote.io/api/${s}/ohlc?interval=${tf}&limit=500`);
-    if(!res.ok)throw new Error('el servicio respondió '+res.status);
-    const bars=(await res.json()).bars.filter(x=>!x.isOpen).sort((a,z)=>Date.parse(a.openTime)-Date.parse(z.openTime));
-    if(bars.length<150)throw new Error('llegaron solo '+bars.length+' velas');
-    render(analyze(bars),tf,bars);
-  }catch(e){$('out').innerHTML='<div class="box warn">No se pudieron traer los precios: '+e.message.replace(/</g,'')+'. Mándame una foto de este mensaje.</div>'}
+    const wb={};for(const tf of cfg.walls)wb[tf]=await velas(cfg.sym,tf);
+    render(key,engine(wb[cfg.tf],wb,cfg),wb[cfg.tf]);
+  }catch(e){$('out').innerHTML='<div class="box warn">No se pudieron traer los precios: '+e.message.replace(/</g,'')+'</div>'}
 };
 </script></body></html>
