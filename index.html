@@ -54,10 +54,10 @@ function stopOf(z,d,ext,a,cfg){return cfg.stop==='mecha'?ext-d*0.2*a:d>0?Math.mi
 function targets(walls,b,idx,d,fill,stop){const risk=d*(fill-stop),end=idx<b.length?b[idx].t:Infinity,now=idx<b.length?b[idx].t:b[b.length-1].t+1;
   const l=walls.filter(w=>{if(w.d!==-d||w.born>now||w.die<=now)return false;const edge=w.d>0?w.hi:w.lo;if(d*(edge-fill)<0.8*risk)return false;
       for(let j=0;j<b.length&&b[j].t<end;j++)if(b[j].t>=w.born&&(w.d>0?b[j].l<=w.hi:b[j].h>=w.lo))return false;return true})
-    .map(w=>d*((w.d>0?w.hi:w.lo)-fill)/risk).sort((a,z)=>a-z);
+    .map(w=>d*((w.d>0?w.hi:w.lo)-fill)/risk).filter(r=>r<=6).sort((a,z)=>a-z);
   const u=[];for(const r of l)if(!u.length||r-u[u.length-1]>=0.5)u.push(r);
   for(let k=u.length;k<3;k++)u.push(k?u[k-1]+1:1);
-  return u.slice(0,3).map(r=>fill+d*Math.min(r,6)*risk)}
+  return u.slice(0,3).map(r=>fill+d*r*risk)}
 function plan(walls,b,idx,d,fill,stop,cfg){const risk=d*(fill-stop);
   const tp=cfg.exit==='dos'?[fill+d*2*risk]:targets(walls,b,idx,d,fill,stop);
   return{d,entry:fill,stop,risk,tp,parts:tp.map(()=>1/tp.length),be:cfg.exit==='be'}}
@@ -89,7 +89,7 @@ function engine(b,wallBars,cfg){
   return{state:'esperar',p,wait,plan:guide,atr:a}}
 
 const STATS={
- oro1:{n:366,desde:'junio 2024',gana:36,cien:31,rec:19,tp:'46 · 34 · 28',racha:10,regla:'El precio toca por primera vez un order block o FVG de 1h y aparece un martillo (compra) o martillo invertido (venta). Stop detrás de la mecha. Se cierra un tercio en cada TP; el stop no se mueve.'},
+ oro1:{n:380,desde:'junio 2024',gana:36,cien:27,rec:15,tp:'47 · 35 · 30',racha:10,regla:'El precio toca por primera vez un order block o FVG de 1h y aparece un martillo (compra) o martillo invertido (venta). Stop detrás de la mecha. Se cierra un tercio en cada TP; el stop no se mueve.'},
  btc1:{n:365,desde:'abril 2025',gana:38,cien:15,rec:19,tp:null,racha:11,regla:'El precio toca por primera vez un order block o FVG de 1h y aparece un martillo (compra) o martillo invertido (venta). Stop detrás de la zona. Un solo objetivo: el doble del riesgo (1:2).'}};
 const $=id=>document.getElementById(id),f=x=>x.toFixed(2);
 const hora=t=>new Date(t*1000).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
