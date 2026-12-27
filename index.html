@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Orbix · prueba oro</title>
+<style>
+body{margin:0;background:#0b0f0d;color:#e8f0ea;font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px}
+h1{font-size:22px}select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #2c3a31;background:#141b17;color:#e8f0ea;margin:0 6px 8px 0}
+button{background:#1fbf6a;color:#04130a;font-weight:700;cursor:pointer}
+.box{background:#141b17;border:1px solid #2c3a31;border-radius:12px;padding:14px;margin:12px 0}
+.v{font-size:30px;font-weight:800;text-align:center}.COMPRAR{color:#1fbf6a}.VENDER{color:#ff6b6b}.ESPERAR{color:#f2c14e}
+.warn{color:#f2c14e}small{color:#93a69a}
+</style></head><body><main>
+<h1>Orbix · prueba con datos en vivo</h1>
+<p><small>Sin IA todavía: el cálculo es por reglas fijas. Prueba educativa, no es recomendación de inversión. Datos: biquote (indicativos, pueden diferir de XM).</small></p>
+<select id="s"><option value="XAUUSD">Oro (XAUUSD)</option><option value="BTCUSD">Bitcoin (para probar en fin de semana)</option></select>
+<select id="t"><option>5m</option><option selected>15m</option><option>1h</option><option>4h</option></select>
+<button id="go">Analizar</button>
+<div id="out"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ema=(a,n)=>{const k=2/(n+1);let e=a.slice(0,n).reduce((x,y)=>x+y,0)/n;for(let i=n;i<a.length;i++)e=a[i]*k+e*(1-k);return e};
+function analyze(b){
+  const n=b.length,c=b.map(x=>x.close),last=b[n-1],p=last.close;
+  const tr=b.slice(1).map((x,i)=>Math.max(x.high-x.low,Math.abs(x.high-b[i].close),Math.abs(x.low-b[i].close)));
+  const atr=tr.slice(-14).reduce((x,y)=>x+y,0)/14;
+  const e50=ema(c,50),e200=ema(c,100);
+  const trend=p>e50&&e50>e200?'alcista':p<e50&&e50<e200?'bajista':'sin dirección clara';
+  const hi=[],lo=[];
+  for(let i=3;i<n-3;i++){const w=b.slice(i-3,i+4);
+    if(b[i].high===Math.max(...w.map(x=>x.high)))hi.push(b[i].high);
+    if(b[i].low===Math.min(...w.map(x=>x.low)))lo.push(b[i].low)}
+  const res=hi.filter(x=>x>p).sort((a,z)=>a-z)[0],sup=lo.filter(x=>x<p).sort((a,z)=>z-a)[0];
+  const fvg=[],ob=[];
+  for(let i=Math.max(2,n-150);i<n;i++){
+    const after=b.slice(i+1);
+    if(b[i].low>b[i-2].high){const z={dir:1,lo:b[i-2].high,hi:b[i].low};if(!after.some(x=>x.low<=z.lo))fvg.push(z)}
+    if(b[i].high<b[i-2].low){const z={dir:-1,lo:b[i].high,hi:b[i-2].low};if(!after.some(x=>x.high>=z.hi))fvg.push(z)}
+    const move=b[i].close-b[i].open;
+    if(Math.abs(move)>1.5*atr){const d=Math.sign(move);
+      for(let j=i-1;j>=Math.max(0,i-6);j--){if(Math.sign(b[j].close-b[j].open)===-d){
+        const z={dir:d,lo:b[j].low,hi:b[j].high};
+        if(!after.some(x=>d>0?x.close<z.lo:x.close>z.hi))ob.push(z);break}}}
+  }
+  const near=(list,d)=>list.filter(z=>z.dir===d&&(d>0?z.lo<p:z.hi>p)).sort((a,z)=>d>0?z.hi-a.hi:a.lo-z.lo)[0];
+  const zones={obB:near(ob,1),obS:near(ob,-1),fvgB:near(fvg,1),fvgS:near(fvg,-1)};
+  const r=b.slice(-20),range=Math.max(...r.map(x=>x.high))-Math.min(...r.map(x=>x.low));
+  const acc=range<3.5*atr;
+  const d=trend==='alcista'?1:trend==='bajista'?-1:0;
+  let verdict='ESPERAR',why='No hay dirección clara entre las medias de 50 y 100.',plan=null;
+  if(d){
+    const zs=[d>0?zones.obB:zones.obS,d>0?zones.fvgB:zones.fvgS].filter(Boolean);
+    const touched=zs.find(z=>b.slice(-3).some(x=>d>0?x.low<=z.hi:x.high>=z.lo));
+    const confirm=Math.sign(last.close-last.open)===d;
+    const z=touched||zs[0];
+    if(touched&&confirm){verdict=d>0?'COMPRAR':'VENDER';why='Tendencia '+trend+', el precio tocó una zona y la última vela cerrada acompaña.'}
+    else why=!z?'Tendencia '+trend+', pero no hay una zona cercana sin usar.':!touched?'Tendencia '+trend+'. Falta que el precio vuelva a la zona.':'El precio tocó la zona, pero falta una vela que confirme.';
+    if(z){const entry=verdict==='ESPERAR'?(d>0?z.hi:z.lo):p,stop=d>0?z.lo-0.5*atr:z.hi+0.5*atr,risk=Math.abs(entry-stop);
+      plan={side:d>0?'compra':'venta',entry,stop,target:entry+d*2*risk}}
+  }
+  return{p,atr,e50,e200,trend,res,sup,zones,acc,verdict,why,plan,time:last.openTime};
+}
+const f=x=>x==null?'no hay':x.toFixed(2),fz=z=>z?f(z.lo)+' a '+f(z.hi):'no hay';
+function render(r,tf){
+  const mins={'5m':5,'15m':15,'1h':60,'4h':240}[tf],age=(Date.now()-Date.parse(r.time))/60000;
+  const stale=age>mins*3?'<p class="warn">Atención: la última vela es antigua (mercado cerrado o datos detenidos). No sirve para entrar ahora.</p>':'';
+  $('out').innerHTML=`<div class="box"><div class="v ${r.verdict}">${r.verdict}</div><p>${r.why}</p>${stale}</div>
+  ${r.plan?`<div class="box"><b>${r.verdict==='ESPERAR'?'Posible entrada':'Entrada'} de ${r.plan.side}</b><br>Entrada: ${f(r.plan.entry)}<br>Stop: ${f(r.plan.stop)}<br>Objetivo (1:2): ${f(r.plan.target)}</div>`:''}
+  <div class="box">Precio: ${f(r.p)}<br>Tendencia: ${r.trend}<br>Soporte: ${f(r.sup)}<br>Resistencia: ${f(r.res)}<br>Order block de compra: ${fz(r.zones.obB)}<br>Order block de venta: ${fz(r.zones.obS)}<br>FVG alcista: ${fz(r.zones.fvgB)}<br>FVG bajista: ${fz(r.zones.fvgS)}<br>Acumulación (20 velas): ${r.acc?'sí':'no'}<br><small>Última vela cerrada: ${new Date(r.time).toLocaleString('es')}</small></div>`;
+}
+$('go').onclick=async()=>{
+  const s=$('s').value,tf=$('t').value;$('out').textContent='Trayendo precios…';
+  try{
+    const res=await fetch(`https://biquote.io/api/${s}/ohlc?interval=${tf}&limit=500`);
+    if(!res.ok)throw new Error('el servicio respondió '+res.status);
+    const bars=(await res.json()).bars.filter(x=>!x.isOpen).sort((a,z)=>Date.parse(a.openTime)-Date.parse(z.openTime));
+    if(bars.length<150)throw new Error('llegaron solo '+bars.length+' velas');
+    render(analyze(bars),tf);
+  }catch(e){$('out').innerHTML='<div class="box warn">No se pudieron traer los precios: '+e.message.replace(/</g,'')+'. Mándame una foto de este mensaje.</div>'}
+};
+</script></body></html>
