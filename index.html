@@ -66,14 +66,21 @@ function draw(r,b){
   const cv=$('ch'),W=cv.clientWidth,H=360,dp=window.devicePixelRatio||1;cv.width=W*dp;cv.height=H*dp;
   const g=cv.getContext('2d');g.scale(dp,dp);
   let hi=Math.max(...v.map(x=>x.high),...zs.map(x=>x[1].hi)),lo=Math.min(...v.map(x=>x.low),...zs.map(x=>x[1].lo));
+  if(r.plan){hi=Math.max(hi,r.plan.stop,r.plan.target);lo=Math.min(lo,r.plan.stop,r.plan.target)}
   const pad=(hi-lo)*.05||1;hi+=pad;lo-=pad;
-  const R=58,w=(W-R)/v.length,y=p=>(hi-p)/(hi-lo)*(H-20)+4,x=i=>(i-first)*w;
+  const R=58,w=(W-R)/(v.length*1.35),y=p=>(hi-p)/(hi-lo)*(H-20)+4,x=i=>(i-first)*w;
   g.font='11px system-ui';
   for(const[name,z,c]of zs){const x0=Math.max(0,x(z.i));g.fillStyle=`rgba(${c},.22)`;g.fillRect(x0,y(z.hi),W-R-x0,Math.max(2,y(z.lo)-y(z.hi)));g.strokeStyle=`rgb(${c})`;g.strokeRect(x0,y(z.hi),W-R-x0,Math.max(2,y(z.lo)-y(z.hi)));}
   v.forEach((k,i)=>{const col=k.close>=k.open?'#1fbf6a':'#ff6b6b',cx=i*w+w/2;g.strokeStyle=g.fillStyle=col;g.beginPath();g.moveTo(cx,y(k.high));g.lineTo(cx,y(k.low));g.stroke();g.fillRect(i*w+w*.15,y(Math.max(k.open,k.close)),w*.7,Math.max(1,Math.abs(y(k.open)-y(k.close))))});
   for(const[name,z,c]of zs){g.fillStyle=`rgb(${c})`;g.fillText(name,Math.max(2,Math.min(x(z.i),W-R-70)),y(z.hi)-3)}
   g.fillStyle='#93a69a';for(let k=0;k<5;k++){const p=lo+(hi-lo)*(k+.5)/5;g.fillText(p.toFixed(2),W-R+4,y(p)+4)}
   g.fillStyle='#e8f0ea';g.fillText(r.p.toFixed(2),W-R+4,y(r.p)+4);g.setLineDash([3,3]);g.strokeStyle='#e8f0ea';g.beginPath();g.moveTo(0,y(r.p));g.lineTo(W-R,y(r.p));g.stroke();g.setLineDash([]);
+  const q=r.plan;
+  if(q){const x0=v.length*w+2,box=(a,z,c)=>{const top=Math.min(y(a),y(z)),h=Math.abs(y(a)-y(z));g.fillStyle=`rgba(${c},.35)`;g.fillRect(x0,top,W-R-x0,h);g.strokeStyle=`rgb(${c})`;g.strokeRect(x0,top,W-R-x0,h)};
+    box(q.entry,q.target,'31,191,106');box(q.entry,q.stop,'255,107,107');
+    const tag=(txt,py,col)=>{const tw=g.measureText(txt).width+6,ty=Math.max(16,Math.min(H-30,py-7));g.fillStyle=col;g.fillRect(W-R-tw,ty,tw,14);g.fillStyle='#04130a';g.fillText(txt,W-R-tw+3,ty+11)};
+    tag('TP '+f(q.target),y(q.target),'#1fbf6a');tag('Entrada '+f(q.entry),y(q.entry),'#e8f0ea');tag('SL '+f(q.stop),y(q.stop),'#ff6b6b')}
+  g.fillStyle='#e8f0ea';g.fillText(!q?'Sin entrada por ahora':r.verdict==='ESPERAR'?'Posible '+q.side+' (aún no se da)':'Señal de '+q.side,2,12);
   const t=k=>new Date(k.openTime).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   g.fillStyle='#93a69a';g.fillText(t(v[0]),2,H-3);const e=t(v[v.length-1]);g.fillText(e,W-R-g.measureText(e).width,H-3);
 }
