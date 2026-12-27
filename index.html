@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Orbix · análisis y estrategias en prueba</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Orbix · análisis de trading para principiantes</title>
 <style>
 body{margin:0;background:#0b0f0d;color:#e8f0ea;font:16px/1.5 system-ui,sans-serif}
 main{max-width:560px;margin:0 auto;padding:20px}
@@ -9,22 +9,41 @@ button{background:#1fbf6a;color:#04130a;font-weight:700;cursor:pointer}
 .v{font-size:30px;font-weight:800;text-align:center}.COMPRAR{color:#1fbf6a}.VENDER{color:#ff6b6b}.ESPERAR{color:#f2c14e}
 .warn{color:#f2c14e}small{color:#93a69a}
 .COMPRA{color:#1fbf6a}.VENTA{color:#ff6b6b}.tag{display:inline-block;border:1px solid #f2c14e;color:#f2c14e;border-radius:20px;padding:0 10px;font-size:13px}
-#s{max-width:100%}a.wa{color:#1fbf6a;display:inline-block;padding:4px 0}label{display:block;font-size:13px;color:#93a69a}textarea{box-sizing:border-box;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #2c3a31;background:#0b0f0d;color:#e8f0ea;margin:6px 0 8px}
+#s{max-width:100%}html{scroll-behavior:smooth}.hero{text-align:center;padding:18px 14px;border:1px solid #2c3a31;border-radius:18px;background:linear-gradient(160deg,#12261b,#0f1512)}.hero h1{font-size:30px;line-height:1.15;margin:10px 0}.hero em{color:#1fbf6a;font-style:normal}.hero svg{width:100%;height:auto}.marca{font-size:12px;letter-spacing:.08em;color:#93a69a}.cta{display:flex;gap:8px;margin:12px 0}a.btn{display:block;flex:1;text-align:center;text-decoration:none;background:#1fbf6a;color:#04130a;font-weight:700;padding:12px;border-radius:10px;border:1px solid #1fbf6a}a.btn.alt{background:transparent;color:#e8f0ea}.pasos{display:flex;gap:8px;margin:14px 0}.pasos div{flex:1;background:#141b17;border-radius:12px;padding:10px;font-size:13px;text-align:center}.pasos b{display:block;color:#1fbf6a;font-size:20px}h2{font-size:21px;margin:26px 0 6px}h3{margin:0 0 4px}.precio{font-size:26px;font-weight:800;color:#1fbf6a}.precio small{font-size:14px;font-weight:400}ul,ol{padding-left:20px}.top{border:2px solid #1fbf6a}summary{cursor:pointer}input{box-sizing:border-box;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #2c3a31;background:#0b0f0d;color:#e8f0ea;margin:6px 0 8px}a.wa{color:#1fbf6a;display:inline-block;padding:4px 0}label{display:block;font-size:13px;color:#93a69a}textarea{box-sizing:border-box;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #2c3a31;background:#0b0f0d;color:#e8f0ea;margin:6px 0 8px}
 </style></head><body><main>
-<h1>Orbix · análisis y estrategias en prueba</h1>
-<p><small>Las señales se calculan con reglas fijas; la IA las explica y revisa su estrategia. Prueba educativa, no es recomendación de inversión. Datos: biquote (indicativos, pueden diferir de su broker).</small></p>
+
+<div class="hero"><span class="marca">ORBIX · Community Traders</span>
+<h1>¿No sabe leer un gráfico?<br><em>Empiece aquí.</em></h1>
+<p>Elija un activo y Orbix le marca soportes, resistencias y posibles entradas con stop y objetivo. La IA se lo explica en español sencillo.</p>
+<svg viewBox="0 0 320 140" role="img" aria-label="Ejemplo ilustrativo de una entrada marcada en un gráfico"><path d="M14 22V66" stroke="#ff6b6b" stroke-width="2"/><rect x="7" y="28" width="14" height="30" rx="2" fill="#ff6b6b"/><path d="M38 44V84" stroke="#ff6b6b" stroke-width="2"/><rect x="31" y="52" width="14" height="26" rx="2" fill="#ff6b6b"/><path d="M62 60V100" stroke="#ff6b6b" stroke-width="2"/><rect x="55" y="70" width="14" height="24" rx="2" fill="#ff6b6b"/><path d="M86 72V112" stroke="#ff6b6b" stroke-width="2"/><rect x="79" y="80" width="14" height="24" rx="2" fill="#ff6b6b"/><path d="M110 82V118" stroke="#1fbf6a" stroke-width="2"/><rect x="103" y="88" width="14" height="22" rx="2" fill="#1fbf6a"/><path d="M134 58V96" stroke="#1fbf6a" stroke-width="2"/><rect x="127" y="64" width="14" height="26" rx="2" fill="#1fbf6a"/><path d="M158 40V74" stroke="#1fbf6a" stroke-width="2"/><rect x="151" y="46" width="14" height="20" rx="2" fill="#1fbf6a"/><path d="M182 24V56" stroke="#1fbf6a" stroke-width="2"/><rect x="175" y="30" width="14" height="18" rx="2" fill="#1fbf6a"/><path d="M8 90H312" stroke="#93a69a" stroke-dasharray="4 4"/><rect x="200" y="28" width="112" height="62" rx="6" fill="rgba(31,191,106,.16)"/><rect x="200" y="90" width="112" height="28" fill="rgba(255,107,107,.16)"/><g font-size="11" fill="#e8f0ea"><text x="208" y="44">Objetivo</text><text x="208" y="84">Entrada</text><text x="208" y="112">Stop</text></g></svg>
+<small>Ejemplo ilustrativo, no es una señal.</small>
+<div class="cta"><a class="btn" href="#herr">Analizar gratis</a><a class="btn alt" href="#planes">Ver planes</a></div>
+<small>Sin registro · En español · Para quien empieza desde cero</small></div>
+<div class="pasos"><div><b>1</b>Elija el activo</div><div><b>2</b>Toque Analizar</div><div><b>3</b>Pida a la IA que se lo explique</div></div>
+<h2 id="herr">Analice gratis</h2>
+<div class="box">
 <label for="a">Activo</label><select id="a"></select>
 <label for="s">Qué quiere ver</label><select id="s"></select>
 <div id="tfbox"><label for="tf">Temporalidad</label><select id="tf"><option value="15m">15 minutos</option><option value="1h" selected>1 hora</option><option value="4h">4 horas</option></select></div>
 <button id="go">Analizar</button>
+<p><small>Señales calculadas con reglas fijas. Contenido educativo, no es recomendación de inversión. Datos: biquote (indicativos, pueden diferir de su broker).</small></p></div>
 <div id="out"></div>
-<div class="box" id="planes"><b>Planes y pagos</b>
-<p><b>Gratis:</b> el análisis, las estrategias en prueba y la IA de esta página.</p>
-<p><b>Plan mensual Orbix:</b> desde 30 USD al mes. Pregunte qué incluye hoy antes de pagar.<br><b>Probar su propia estrategia con historial:</b> desde 10 USD.<br><b>Bot a la medida:</b> desde 150 USD.<br><b>Agentes de trading a la medida:</b> se cotizan.</p>
-<p><b>Cómo pagar (Colombia)</b><br>1. Escríbanos primero y confirme el servicio y el valor en pesos al cambio del día.<br>2. Pague con la llave Bre-B <b>@NEQUIHEN440</b> <button type="button" onclick="navigator.clipboard.writeText('@NEQUIHEN440').then(()=>this.textContent='Copiada')">Copiar llave</button><br>3. Envíenos el comprobante. La activación es manual.</p>
-<p><b>¿Criptomonedas?</b> Pregunte por WhatsApp.</p>
-<p><a class="wa" href="https://wa.me/573239254770?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20Orbix" target="_blank" rel="noopener">WhatsApp Colombia +57 323 925 4770</a><br><a class="wa" href="https://wa.me/16506397051?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20Orbix" target="_blank" rel="noopener">WhatsApp EE. UU. +1 650 639 7051</a><br><a class="wa" href="mailto:jd28trader@gmail.com">jd28trader@gmail.com</a></p>
-<small>Orbix es de Community Traders. El trading tiene riesgo de perder dinero y ningún plan ni bot garantiza ganancias.</small></div>
+<h2 id="planes">Planes</h2>
+<div class="box"><h3>Gratis</h3><div class="precio">0 USD</div>
+<ul><li>Análisis del gráfico por reglas</li><li>Estrategias en prueba (en cuenta demo o con historial)</li><li>3 análisis con IA al día</li></ul><a class="btn alt" href="#herr">Empezar gratis</a></div>
+<div class="box top"><h3>Plan Orbix</h3><div class="precio">desde 30 USD <small>al mes</small></div>
+<ul><li><b>Análisis con IA ilimitados</b> (una consulta cada 15 segundos)</li><li>Prueba de <b>su estrategia</b>, o de una creada con IA, con historial real</li><li>Optimización, si vale la pena</li><li>Hasta 3 pruebas al mes, una cada 10 días</li></ul><a class="btn" href="https://wa.me/573239254770?text=Hola%2C%20quiero%20el%20plan%20Orbix" target="_blank" rel="noopener">Quiero el plan Orbix</a></div>
+<div class="box"><h3>Bots y desarrollos a la medida</h3><p><small>Se cobran aparte del plan.</small></p>
+<ul><li><b>Bot:</b> desde 80 USD, según su complejidad</li><li><b>Script o indicador:</b> se cotiza</li><li><b>Agente de trading:</b> primero le hacemos una cotización</li></ul><a class="btn" href="https://wa.me/573239254770?text=Hola%2C%20quiero%20cotizar%20un%20bot%2C%20script%20o%20agente%20de%20Orbix" target="_blank" rel="noopener">Pedir cotización</a></div>
+<div class="box"><h3>Cómo pagar (Colombia)</h3>
+<ol><li>Escríbanos y confirme el servicio y el valor en pesos al cambio del día.</li><li>Pague con la llave Bre-B <b>@NEQUIHEN440</b><br><button type="button" onclick="navigator.clipboard.writeText('@NEQUIHEN440').then(()=>this.textContent='Copiada')">Copiar llave</button></li><li>Envíe el comprobante. La activación es manual y le damos su código.</li></ol>
+<p>¿Criptomonedas? Pregunte por WhatsApp.</p></div>
+<h2>Preguntas frecuentes</h2>
+<details class="box"><summary>No sé nada de trading, ¿me sirve?</summary><p>Sí, está pensado para empezar. Practique primero en una cuenta demo, sin dinero real.</p></details>
+<details class="box"><summary>¿Me garantizan ganancias?</summary><p>No. Nadie puede garantizarlas. En el trading puede perder su dinero.</p></details>
+<details class="box"><summary>¿Cómo prueban mi estrategia?</summary><p>Usted nos explica cuándo entra y cuándo sale. La convertimos en reglas, usted las confirma, la probamos con historial y le entregamos el resultado, sea bueno o malo.</p></details>
+<div class="box"><b>Contacto</b><br><a class="wa" href="https://wa.me/573239254770" target="_blank" rel="noopener">WhatsApp Colombia +57 323 925 4770</a><br><a class="wa" href="https://wa.me/16506397051" target="_blank" rel="noopener">WhatsApp EE. UU. +1 650 639 7051</a><br><a class="wa" href="mailto:jd28trader@gmail.com">jd28trader@gmail.com</a></div>
+<p><small>Orbix es de Community Traders. El trading tiene riesgo de perder dinero; ningún plan ni bot garantiza ganancias. Los resultados pasados no aseguran resultados futuros.</small></p>
 </main>
 <script>
 const SEC={'15m':900,'1h':3600,'4h':14400};
@@ -375,6 +394,12 @@ async function libre(sym,tf){
 // ---------- IA (programa propio en Cloudflare)
 const IA_URL='https://orbix-ia.fotosolar.workers.dev/';
 let SYM='',MIA='';
+const CODS=["94fe4c101d673ebf","816e47bbc4b3e9c1","94fb9fb4e49bf015","cfa9eca1634e764c","a2cfab7fd582dcf8","82816aeaecc02d7a","1c2dbe4ac1d17bb3","1989f67d319fa7a0","ffc1ec943cce1163","2823fa329518ced4","5ff7a21437e2be91","a4178815b97570ed","185a0645bfecc0c4","06be7c9cb6ca3288","e885d8fa26280515","3a593778f904f14c","1bcf6df8c239773e","32267e4e6736df6d","aae8234a01d362ec","7e1bf2227ae1dc34","b7d233313d83b887","6c37d7915df06433","76aab12a42766ebf","4d352ed4795df765","9658eeeab349b72f","db11c6247d0fa929","87af56298de191a9","5f75bd1c4ea3c3d4","16871b056e3d3356","87cbe3f6a03de292","e6ed045aea528fee","a5b29782b252d836"],GRATIS=3;
+const leer=k=>{try{return localStorage.getItem(k)||''}catch(e){return MEM[k]||''}},guardar=(k,v)=>{MEM[k]=v;try{localStorage.setItem(k,v)}catch(e){}},MEM={};
+const hoy=()=>new Date().toLocaleDateString('en-CA');
+const usadas=()=>{const[d,n]=leer('orbixUso').split('|');return d===hoy()?+n||0:0};
+async function valido(c){const m=/^ORB-(\d\d)(\d\d)(\d\d)-/.exec(c);if(!m||hoy()>`20${m[1]}-${m[2]}-${m[3]}`)return false;
+ const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c)))].map(x=>x.toString(16).padStart(2,'0')).join('');return CODS.includes(h.slice(0,16))}
 function datosIA(b,tf){const n=b.length,C=b.map(x=>x.c),n5=v=>+v.toFixed(DEC),ema=k=>n>=k?n5(emaDe(C,k)[n-1]):null,I=ind(b),T=toque(SYM,tf,b),L=lectura(b.slice(-170),T);
  const a=emaDe(C,12),z=emaDe(C,26),m=C.map((_,i)=>a[i]-z[i]),s=emaDe(m,9);
  const veredicto=[...$('out').querySelectorAll('.box')].slice(0,2).filter(x=>!x.querySelector('canvas')).map(x=>x.innerText).join(' | ').replace(/\s+/g,' ').slice(0,900);
@@ -383,15 +408,19 @@ function datosIA(b,tf){const n=b.length,C=b.map(x=>x.c),n5=v=>+v.toFixed(DEC),em
   patronUltimaVela:gatillo(b,n-1,1)?gatillo(b,n-1,1)+' alcista':gatillo(b,n-1,-1)?gatillo(b,n-1,-1)+' bajista':'sin envolvente ni martillo',
   ultimas15velas_OHLC:b.slice(-15).map(x=>[x.o,x.h,x.l,x.c].map(n5))}}
 function cajaIA(b,tf){const d=document.createElement('div');d.className='box';
- d.innerHTML='<b>Pregúntele a la IA</b><label for="mia">Su estrategia (opcional). Déjelo vacío para que le explique el gráfico.</label><textarea id="mia" rows="3" maxlength="600" placeholder="Ejemplo: compro cuando el precio está sobre la EMA 50 y sale un martillo en un soporte"></textarea><button id="bia">Analizar con IA</button><div id="ria" style="white-space:pre-wrap"></div><small>Respuesta de una IA gratuita: puede equivocarse, compárela con el gráfico. Lo que escriba se envía a la IA; no ponga datos personales.</small>';
+ d.innerHTML='<b>Pregúntele a la IA</b><label for="mia">Su estrategia (opcional). Déjelo vacío para que le explique el gráfico.</label><textarea id="mia" rows="3" maxlength="600" placeholder="Ejemplo: compro cuando el precio está sobre la EMA 50 y sale un martillo en un soporte"></textarea><button id="bia">Analizar con IA</button><div id="cupo"></div><div id="ria" style="white-space:pre-wrap"></div><details><summary>Tengo plan Orbix</summary><label for="cod">Su código</label><input id="cod" autocomplete="off" placeholder="ORB-000000-XXXXXXXX"><button type="button" id="bcod">Activar</button><div id="mcod"></div></details><small>Respuesta de una IA gratuita: puede equivocarse, compárela con el gráfico. Lo que escriba se envía a la IA; no ponga datos personales.</small>';
  $('out').insertBefore(d,$('out').children[$('out').children.length-1]);
  const datos=datosIA(b,tf),activo=SYM,t=$('mia'),bt=$('bia'),out=$('ria');t.value=MIA;t.oninput=()=>MIA=t.value;
- bt.onclick=async()=>{bt.disabled=true;out.textContent='La IA está leyendo el gráfico…';
+ const cupo=async()=>{const p=await valido(leer('orbixCod'));$('cupo').innerHTML=p?'<small>Plan Orbix activo: análisis ilimitados.</small>':`<small>Gratis: le quedan ${Math.max(0,GRATIS-usadas())} de ${GRATIS} análisis con IA hoy.</small>`;return p};cupo();
+ $('bcod').onclick=async()=>{const c=$('cod').value.trim().toUpperCase();if(await valido(c)){guardar('orbixCod',c);$('mcod').textContent='Código activado.'}else $('mcod').textContent='Código no válido o vencido. Escríbanos por WhatsApp.';cupo()};
+ bt.onclick=async()=>{bt.disabled=true;const plan=await cupo();
+  if(!plan&&usadas()>=GRATIS){out.innerHTML='Ya usó sus análisis con IA gratis de hoy. <a class="wa" href="#planes">Ver el plan con análisis ilimitados</a>';bt.disabled=false;return}
+  out.textContent='La IA está leyendo el gráfico…';
   try{const res=await fetch(IA_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({activo,marco:tf,datos,estrategia:t.value.trim()})});
-   const j=await res.json();out.textContent=j.texto?j.texto.replace(/\*\*/g,'').replace(/^\s*\*\s+/gm,'• '):(j.error||'La IA no respondió.')}
+   const j=await res.json();if(j.texto&&!plan){guardar('orbixUso',hoy()+'|'+(usadas()+1));cupo()}out.textContent=j.texto?j.texto.replace(/\*\*/g,'').replace(/^\s*\*\s+/gm,'• '):(j.error||'La IA no respondió.')}
   catch(e){out.textContent='No se pudo conectar con la IA. Intente de nuevo.'}
   bt.disabled=false}}
-const pon=()=>{opciones($('s'),lista($('a').value));ver()};
+const pon=()=>{opciones($('s'),lista($('a').value));if([...$('s').options].some(o=>o.value==='libre'))$('s').value='libre';ver()};
 const ver=()=>$('tfbox').style.display=$('s').value==='libre'?'':'none';
 opciones($('a'),ACT);pon();$('a').onchange=pon;$('s').onchange=ver;
 $('go').onclick=async()=>{
