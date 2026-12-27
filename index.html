@@ -9,7 +9,7 @@ button{background:#1fbf6a;color:#04130a;font-weight:700;cursor:pointer}
 .v{font-size:30px;font-weight:800;text-align:center}.COMPRAR{color:#1fbf6a}.VENDER{color:#ff6b6b}.ESPERAR{color:#f2c14e}
 .warn{color:#f2c14e}small{color:#93a69a}
 .COMPRA{color:#1fbf6a}.VENTA{color:#ff6b6b}.tag{display:inline-block;border:1px solid #f2c14e;color:#f2c14e;border-radius:20px;padding:0 10px;font-size:13px}
-#s{max-width:100%}label{display:block;font-size:13px;color:#93a69a}textarea{box-sizing:border-box;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #2c3a31;background:#0b0f0d;color:#e8f0ea;margin:6px 0 8px}
+#s{max-width:100%}a.wa{color:#1fbf6a;display:inline-block;padding:4px 0}label{display:block;font-size:13px;color:#93a69a}textarea{box-sizing:border-box;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #2c3a31;background:#0b0f0d;color:#e8f0ea;margin:6px 0 8px}
 </style></head><body><main>
 <h1>Orbix · análisis y estrategias en prueba</h1>
 <p><small>Las señales se calculan con reglas fijas; la IA las explica y revisa su estrategia. Prueba educativa, no es recomendación de inversión. Datos: biquote (indicativos, pueden diferir de su broker).</small></p>
@@ -18,6 +18,13 @@ button{background:#1fbf6a;color:#04130a;font-weight:700;cursor:pointer}
 <div id="tfbox"><label for="tf">Temporalidad</label><select id="tf"><option value="15m">15 minutos</option><option value="1h" selected>1 hora</option><option value="4h">4 horas</option></select></div>
 <button id="go">Analizar</button>
 <div id="out"></div>
+<div class="box" id="planes"><b>Planes y pagos</b>
+<p><b>Gratis:</b> el análisis, las estrategias en prueba y la IA de esta página.</p>
+<p><b>Plan mensual Orbix:</b> desde 30 USD al mes. Pregunte qué incluye hoy antes de pagar.<br><b>Probar su propia estrategia con historial:</b> desde 10 USD.<br><b>Bot a la medida:</b> desde 150 USD.<br><b>Agentes de trading a la medida:</b> se cotizan.</p>
+<p><b>Cómo pagar (Colombia)</b><br>1. Escríbanos primero y confirme el servicio y el valor en pesos al cambio del día.<br>2. Pague con la llave Bre-B <b>@NEQUIHEN440</b> <button type="button" onclick="navigator.clipboard.writeText('@NEQUIHEN440').then(()=>this.textContent='Copiada')">Copiar llave</button><br>3. Envíenos el comprobante. La activación es manual.</p>
+<p><b>¿Criptomonedas?</b> Pregunte por WhatsApp.</p>
+<p><a class="wa" href="https://wa.me/573239254770?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20Orbix" target="_blank" rel="noopener">WhatsApp Colombia +57 323 925 4770</a><br><a class="wa" href="https://wa.me/16506397051?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20Orbix" target="_blank" rel="noopener">WhatsApp EE. UU. +1 650 639 7051</a><br><a class="wa" href="mailto:jd28trader@gmail.com">jd28trader@gmail.com</a></p>
+<small>Orbix es de Community Traders. El trading tiene riesgo de perder dinero y ningún plan ni bot garantiza ganancias.</small></div>
 </main>
 <script>
 const SEC={'15m':900,'1h':3600,'4h':14400};
