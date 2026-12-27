@@ -9,10 +9,10 @@ button{background:#1fbf6a;color:#04130a;font-weight:700;cursor:pointer}
 .v{font-size:30px;font-weight:800;text-align:center}.COMPRAR{color:#1fbf6a}.VENDER{color:#ff6b6b}.ESPERAR{color:#f2c14e}
 .warn{color:#f2c14e}small{color:#93a69a}
 .COMPRA{color:#1fbf6a}.VENTA{color:#ff6b6b}.tag{display:inline-block;border:1px solid #f2c14e;color:#f2c14e;border-radius:20px;padding:0 10px;font-size:13px}
-#s{max-width:100%}label{display:block;font-size:13px;color:#93a69a}
+#s{max-width:100%}label{display:block;font-size:13px;color:#93a69a}textarea{box-sizing:border-box;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #2c3a31;background:#0b0f0d;color:#e8f0ea;margin:6px 0 8px}
 </style></head><body><main>
 <h1>Orbix · análisis y estrategias en prueba</h1>
-<p><small>Sin IA todavía: el cálculo es por reglas fijas. Prueba educativa, no es recomendación de inversión. Datos: biquote (indicativos, pueden diferir de su broker).</small></p>
+<p><small>Las señales se calculan con reglas fijas; la IA las explica y revisa su estrategia. Prueba educativa, no es recomendación de inversión. Datos: biquote (indicativos, pueden diferir de su broker).</small></p>
 <label for="a">Activo</label><select id="a"></select>
 <label for="s">Qué quiere ver</label><select id="s"></select>
 <div id="tfbox"><label for="tf">Temporalidad</label><select id="tf"><option value="15m">15 minutos</option><option value="1h" selected>1 hora</option><option value="4h">4 horas</option></select></div>
@@ -201,6 +201,7 @@ const vieja=(b,tf)=>Date.now()/1000-(b[b.length-1].t+SEC[tf])>Math.max(3600,2*SE
 function pinta(head,body,info,r,b,lines,tf){
   $('out').innerHTML=`<div class="box">${head}${vieja(b,tf)}</div>${body?`<div class="box">${body}</div>`:''}<div class="box"><canvas id="ch" style="width:100%;height:360px;display:block"></canvas><small>Precio: ${f(r.p)} · Última vela cerrada: ${hora(b[b.length-1].t)}</small></div>${info?`<div class="box">${info}</div>`:''}`;
   draw(r,b,lines||[]);
+  cajaIA(b,tf,r);
 }
 const AVISO='<p class="warn">Las cifras NO incluyen spread ni comisiones: reste los de su broker. El margen de ganancia es pequeño y un spread alto puede dejarlo en pérdida. Son simulaciones con historial, no resultados reales, y no garantizan ganancias.</p>';
 // ---------- estrategias con martillo
@@ -355,11 +356,30 @@ async function libre(sym,tf){
   const plan=L.pos!=null&&L.pos<=.3?P.compra:L.pos!=null&&L.pos>=.7?P.venta:null;
   pinta(head,body,info,{plan:plan||null,wait:cerca.filter(z=>Math.abs((z.d>0?z.hi:z.lo)-p)<6*L.a),p},b,lines,tf);
 }
+// ---------- IA (programa propio en Cloudflare)
+const IA_URL='https://orbix-ia.fotosolar.workers.dev/';
+let SYM='',MIA='';
+function datosIA(b,tf){const n=b.length,C=b.map(x=>x.c),n5=v=>+v.toFixed(DEC),ema=k=>n>=k?n5(emaDe(C,k)[n-1]):null,I=ind(b),L=lectura(b.slice(-170));
+ const a=emaDe(C,12),z=emaDe(C,26),m=C.map((_,i)=>a[i]-z[i]),s=emaDe(m,9);
+ const veredicto=[...$('out').querySelectorAll('.box')].slice(0,2).filter(x=>!x.querySelector('canvas')).map(x=>x.innerText).join(' | ').replace(/\s+/g,' ').slice(0,900);
+ return{precio:n5(C[n-1]),estrategiaElegidaEnLaPagina:$('s').selectedOptions[0].text,resultadoDeLaPagina:veredicto,tendencia:L.tend,soportes:L.sup.map(g=>n5(g.p)),resistencias:L.res.map(g=>n5(g.p)),
+  ema9:ema(9),ema20:ema(20),ema50:ema(50),ema200:ema(200),rsi14:+I.rsi[n-1].toFixed(1),atr14:n5(I.atr[n-1]),macdSobreSenal:m[n-1]>s[n-1],
+  patronUltimaVela:gatillo(b,n-1,1)?gatillo(b,n-1,1)+' alcista':gatillo(b,n-1,-1)?gatillo(b,n-1,-1)+' bajista':'sin envolvente ni martillo',
+  ultimas15velas_OHLC:b.slice(-15).map(x=>[x.o,x.h,x.l,x.c].map(n5))}}
+function cajaIA(b,tf){const d=document.createElement('div');d.className='box';
+ d.innerHTML='<b>Pregúntele a la IA</b><label for="mia">Su estrategia (opcional). Déjelo vacío para que le explique el gráfico.</label><textarea id="mia" rows="3" maxlength="600" placeholder="Ejemplo: compro cuando el precio está sobre la EMA 50 y sale un martillo en un soporte"></textarea><button id="bia">Analizar con IA</button><div id="ria" style="white-space:pre-wrap"></div><small>Respuesta de una IA gratuita: puede equivocarse, compárela con el gráfico. Lo que escriba se envía a la IA; no ponga datos personales.</small>';
+ $('out').insertBefore(d,$('out').children[$('out').children.length-1]);
+ const datos=datosIA(b,tf),activo=SYM,t=$('mia'),bt=$('bia'),out=$('ria');t.value=MIA;t.oninput=()=>MIA=t.value;
+ bt.onclick=async()=>{bt.disabled=true;out.textContent='La IA está leyendo el gráfico…';
+  try{const res=await fetch(IA_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({activo,marco:tf,datos,estrategia:t.value.trim()})});
+   const j=await res.json();out.textContent=j.texto?j.texto.replace(/\*\*/g,'').replace(/^\s*\*\s+/gm,'• '):(j.error||'La IA no respondió.')}
+  catch(e){out.textContent='No se pudo conectar con la IA. Intente de nuevo.'}
+  bt.disabled=false}}
 const pon=()=>{opciones($('s'),lista($('a').value));ver()};
 const ver=()=>$('tfbox').style.display=$('s').value==='libre'?'':'none';
 opciones($('a'),ACT);pon();$('a').onchange=pon;$('s').onchange=ver;
 $('go').onclick=async()=>{
-  const k=$('s').value;$('out').textContent='Trayendo precios…';$('go').disabled=true;
+  const k=$('s').value;SYM=$('a').value;$('out').textContent='Trayendo precios…';$('go').disabled=true;
   try{if(k==='libre')await libre($('a').value,$('tf').value);else if(RUP[k])await ruptura(k);else if(EMAX[k])await cruceEma(k);else if(BOT[k])await bot(k);else await martillo(k)}
   catch(e){$('out').innerHTML='<div class="box warn">No se pudieron traer los precios: '+e.message.replace(/</g,'')+'</div>'}
   $('go').disabled=false;
