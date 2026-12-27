@@ -48,9 +48,10 @@ function analyze(b){
   const d=trend==='alcista'?1:trend==='bajista'?-1:0;
   const pick=dir=>{
     const ok=e=>dir>0?e<p-0.5*atr:e>p+0.5*atr;
-    for(const[z,name]of[[dir>0?zones.obB:zones.obS,'order block'],[dir>0?zones.fvgB:zones.fvgS,'FVG']]){if(!z)continue;
+    const best=[[dir>0?zones.obB:zones.obS,'order block'],[dir>0?zones.fvgB:zones.fvgS,'FVG']].map(([z,name])=>{if(!z)return;
       const entry=[dir>0?z.hi:z.lo,(z.hi+z.lo)/2].find(ok);
-      if(entry!==undefined)return{dir,z,src:name,entry,stop:dir>0?z.lo-0.5*atr:z.hi+0.5*atr}}
+      if(entry!==undefined)return{dir,z,src:name,entry,stop:dir>0?z.lo-0.5*atr:z.hi+0.5*atr}}).filter(Boolean).sort((a,z)=>Math.abs(a.entry-p)-Math.abs(z.entry-p))[0];
+    if(best)return best;
     const lv=(dir>0?lo:hi).filter(e=>ok(e)&&!b.slice(b.map(x=>dir>0?x.low:x.high).lastIndexOf(e)+4).some(x=>dir>0?x.low<=e:x.high>=e)).sort((a,z)=>dir>0?z-a:a-z)[0];
     return lv===undefined?null:{dir,z:null,src:dir>0?'soporte':'resistencia',entry:lv,stop:lv-dir*0.75*atr};
   };
