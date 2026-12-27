@@ -187,7 +187,7 @@ const BOT={
  kzn15:{sym:'USTEC',tf:'15m',k:'kz',name:'Kill Zones FVG · Nasdaq 15m',nota:'Reglas de KZ_START (bot de oro) probadas aparte en Nasdaq.'},
  stn1h:{sym:'USTEC',tf:'1h',k:'stoch',name:'Bollinger + estocástico · Nasdaq 1h',nota:'Reglas de STOCH_BB (bot de oro) probadas aparte en Nasdaq. Son pocas operaciones: la cifra es menos segura.'},
  kzd1h:{sym:'US30',tf:'1h',k:'kz',name:'Kill Zones FVG · Dow 1h',nota:'Reglas de KZ_START (bot de oro) probadas aparte en Dow Jones.'}};
-const lista=sym=>[['libre','Análisis libre (tendencia, soportes y resistencias)'],...Object.entries(BOT).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(STR).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)'])];
+const lista=sym=>[['libre','Análisis libre (tendencia, soportes y resistencias)'],...Object.entries(RUP).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(BOT).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(STR).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)'])];
 const opciones=(el,l)=>el.innerHTML=l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 function levels(p){return `Entrada: ${f(p.entry)}<br>Stop (SL): ${f(p.stop)}<br>`+(p.tp.length?p.tp.map((t,i)=>`${p.tp.length>1?'TP'+(i+1):'Objetivo (TP)'}: ${f(t)} <small>(1:${(Math.abs(t-p.entry)/p.risk).toFixed(1)})</small>`).join('<br>'):'Sin objetivo fijo: se sale cuando el precio toca el stop, que va siguiendo la ganancia.')}
 async function velas(sym,tf,min){
@@ -262,6 +262,46 @@ function lectura(b){const n=b.length,p=b[n-1].c;let s=0;for(let i=n-14;i<n;i++){
  if(sup[0])plan.baja=hacer(-1,'ruptura',sup[0].lo-.2*a,sup[0].p+a,sup.slice(1));
  const pos=sup[0]&&res[0]?(p-sup[0].p)/(res[0].p-sup[0].p):null;
  return{p,a,tend,sup:sup.slice(0,3),res:res.slice(0,3),plan,pos}}
+// ---------- estrategias de ruptura
+const RUP={
+ rimp:{sym:'XAUUSD',tf:'1h',tp:2,name:'Ruptura con impulso · oro 1h',n:196,desde:'agosto 2023',gana:45,cien:34,rec:30,racha:6,
+  regla:'Compra: una vela cierra por encima de la resistencia con el RSI sobre 60. Venta: al revés, bajo el soporte con RSI bajo 40. Stop a 1 ATR del otro lado del nivel roto. Objetivo al doble del riesgo.',
+  nota:'Programada también como bot: en el probador de MetaTrader 5 (XM, oro, sep 2023 a dic 2026, con spread) hizo 209 operaciones y ganó en promedio 24 $ por cada 100 $ arriesgados. Peor caída: 11 veces el riesgo.'},
+ rasia:{sym:'USTEC',tf:'15m',asia:true,name:'Ruptura en horas de Asia · Nasdaq 15m',n:194,desde:'junio 2024',gana:45,cien:23,rec:17,racha:8,
+  regla:'Ruptura de resistencia (compra) o de soporte (venta) en las horas de Asia, cuando el stop queda a más de 2 ATR. No tiene objetivo fijo: el stop sigue al precio a 2 ATR.',nota:'Todavía no probada en demo.'},
+ rcalma:{sym:'US30',tf:'1h',calma:true,name:'Ruptura tras la calma · Dow 1h',n:201,desde:'agosto 2023',gana:51,cien:30,rec:3,racha:5,
+  regla:'Ruptura a favor de la tendencia de 4 horas (media de 50), con poco movimiento reciente y stop a más de 2 ATR. No tiene objetivo fijo: el stop sigue al precio a 2 ATR.',nota:'Ojo: en los últimos 12 meses casi no ganó. Todavía no probada en demo.'}};
+async function ruptura(key){
+  const c=RUP[key],sec=SEC[c.tf],b=await velas(c.sym,c.tf,130),h=c.calma?await velas(c.sym,'4h',60):null,I=ind(b),n=b.length,p=b[n-1].c;DEC=decimales(p);
+  const rsiOk=(d,i)=>(I.rsi[i]-50)*d>10;
+  const mayor=(d,i)=>{const v=h.filter(x=>x.t+14400<=b[i].t+sec);let e=v[0].c;for(const x of v)e+=(x.c-e)*2/51;return (v[v.length-1].c-e)*d>0};
+  const calma=i=>{let m=0,k=0;for(let j=Math.max(14,i-99);j<=i;j++){m+=I.atr[j];k++}return I.atr[i]<m/k*.8};
+  const asia=t=>new Date((t+utcSrv(t))*1000).getUTCHours()<9;
+  // señal: niveles hasta la vela i, ruptura al cierre de la vela i+1
+  const senal=i=>{const L=lectura(b.slice(Math.max(0,i-169),i+1)),y=b[i+1],x=b[i];
+    for(const q of [L.plan.sube,L.plan.baja]){if(!q)continue;const d=q.d,risk=(y.c-q.stop)*d;
+      if(!((y.c-q.entry)*d>0&&(x.c-q.entry)*d<=0)||risk<=0)continue;
+      if(c.tp&&!rsiOk(d,i))continue;
+      if(c.asia&&!(asia(y.t)&&risk>2*I.atr[i]))continue;
+      if(c.calma&&!(mayor(d,i)&&calma(i)&&risk>2*I.atr[i]))continue;
+      return{d,e:y.c,risk,sl:q.stop,sl0:q.stop,tp:c.tp?y.c+d*c.tp*risk:null,a:I.atr[i],t:y.t+sec,i:i+1,L}}
+    return null};
+  let open=null,pending=null;
+  for(let i=Math.min(110,n-40);i<n-1;i++){const y=b[i+1];
+    if(open&&i+1>open.i){const d=open.d;
+      if(((d>0?y.l:y.h)-open.sl)*d<=0||(open.tp!=null&&((d>0?y.h:y.l)-open.tp)*d>=0))open=null;
+      else if(open.tp==null){const ns=(d>0?y.h:y.l)-d*2*open.a;if((ns-open.sl)*d>0){open.sl=ns;if((y.c-ns)*d<=0)open=null}}}
+    if(!open){const s=senal(i);if(s){open=s;if(i+1===n-1)pending=s}}}
+  const L=lectura(b.slice(-170));let head,body='',plan=null;
+  if(open)plan={d:open.d,entry:open.e,stop:open.sl,risk:open.risk,tp:open.tp!=null?[open.tp]:[]};
+  if(pending){const side=plan.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>La vela que acaba de cerrar rompió el nivel y cumple las reglas.</p>`;body=`<b>Entrada ahora, al precio actual</b><br>${levels(plan)}`}
+  else if(open){const side=plan.d>0?'compra':'venta';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side} que ya empezó el ${hora(open.t)}. Entrar tarde cambia el riesgo. Para ver otras zonas o temporalidades, elija «Análisis libre».</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(plan)}`}
+  else{const rsi=I.rsi[n-1];head='<div class="v ESPERAR">ESPERAR</div><p>Todavía no hay señal.</p>';
+    body=[[L.plan.sube,'Compra','por encima'],[L.plan.baja,'Venta','por debajo']].filter(x=>x[0]).map(([q,t,w])=>`<b class="${q.d>0?'COMPRA':'VENTA'}">${t}</b>: una vela debe cerrar ${w} de <b>${f(q.entry)}</b>. Stop ${f(q.stop)}.${c.tp?'<br><small>'+(rsiOk(q.d,n-1)?'✅':'⬜')+' RSI '+(q.d>0?'sobre 60':'bajo 40')+' (ahora '+rsi.toFixed(0)+')</small>':''}`).join('<br>')+(c.asia?`<br><small>${asia(b[n-1].t+sec)?'✅':'⬜'} Horas de Asia</small>`:'')+(c.calma?`<br><small>${calma(n-1)?'✅':'⬜'} Poco movimiento reciente</small>`:'')}
+  const lines=[...L.sup.slice(0,1).map(g=>({a:b.map(()=>g.p),c:'#1fbf6a'})),...L.res.slice(0,1).map(g=>({a:b.map(()=>g.p),c:'#ff6b6b'}))];
+  const info=`<span class="tag">Estrategia en prueba</span><p><b>${c.name}</b><br>${c.regla}</p><p><small>${c.nota}</small></p><b>Simulación desde ${c.desde}</b><br>${c.n} operaciones · ${c.gana} % terminaron en ganancia<br>Ganancia media: ${c.cien} $ por cada 100 $ arriesgados<br>Últimos 12 meses: ${c.rec} $<br>Peor racha: ${c.racha} pérdidas seguidas${AVISO}<small>Se escogieron entre unas 11.000 combinaciones probadas, así que parte del resultado puede ser suerte.</small>`;
+  pinta(head,body,info,{plan,wait:[],p},b,lines,c.tf);
+}
 // ---------- análisis libre
 async function libre(sym,tf){
   const b=(await velas(sym,tf,100)).slice(-170),L=lectura(b),p=L.p,now=b[b.length-1].t+SEC[tf];DEC=decimales(p);
@@ -285,7 +325,7 @@ const ver=()=>$('tfbox').style.display=$('s').value==='libre'?'':'none';
 opciones($('a'),ACT);pon();$('a').onchange=pon;$('s').onchange=ver;
 $('go').onclick=async()=>{
   const k=$('s').value;$('out').textContent='Trayendo precios…';$('go').disabled=true;
-  try{if(k==='libre')await libre($('a').value,$('tf').value);else if(BOT[k])await bot(k);else await martillo(k)}
+  try{if(k==='libre')await libre($('a').value,$('tf').value);else if(RUP[k])await ruptura(k);else if(BOT[k])await bot(k);else await martillo(k)}
   catch(e){$('out').innerHTML='<div class="box warn">No se pudieron traer los precios: '+e.message.replace(/</g,'')+'</div>'}
   $('go').disabled=false;
 };
