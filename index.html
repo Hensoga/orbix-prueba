@@ -46,16 +46,25 @@ function analyze(b){
   const r=b.slice(-20),range=Math.max(...r.map(x=>x.high))-Math.min(...r.map(x=>x.low));
   const acc=range<3.5*atr;
   const d=trend==='alcista'?1:trend==='bajista'?-1:0;
-  let verdict='ESPERAR',why='No hay dirección clara entre las medias de 50 y 100.',plan=null;
-  if(d){
-    const zs=[d>0?zones.obB:zones.obS,d>0?zones.fvgB:zones.fvgS].filter(Boolean);
-    const touched=zs.find(z=>b.slice(-3).some(x=>d>0?x.low<=z.hi:x.high>=z.lo));
-    const confirm=Math.sign(last.close-last.open)===d;
-    const z=touched||zs[0];
-    if(touched&&confirm){verdict=d>0?'COMPRAR':'VENDER';why='Tendencia '+trend+', el precio tocó una zona y la última vela cerrada acompaña.'}
-    else why=!z?'Tendencia '+trend+', pero no hay una zona cercana sin usar.':!touched?'Tendencia '+trend+'. Falta que el precio vuelva a la zona.':'El precio tocó la zona, pero falta una vela que confirme.';
-    if(z){const entry=verdict==='ESPERAR'?(d>0?z.hi:z.lo):p,stop=d>0?z.lo-0.5*atr:z.hi+0.5*atr,risk=Math.abs(entry-stop);
-      plan={side:d>0?'compra':'venta',entry,stop,target:entry+d*2*risk}}
+  const pick=dir=>{
+    const ok=e=>dir>0?e<p-0.5*atr:e>p+0.5*atr;
+    for(const[z,name]of[[dir>0?zones.obB:zones.obS,'order block'],[dir>0?zones.fvgB:zones.fvgS,'FVG']]){if(!z)continue;
+      const entry=[dir>0?z.hi:z.lo,(z.hi+z.lo)/2].find(ok);
+      if(entry!==undefined)return{dir,z,src:name,entry,stop:dir>0?z.lo-0.5*atr:z.hi+0.5*atr}}
+    const lv=(dir>0?lo:hi).filter(ok).sort((a,z)=>dir>0?z-a:a-z)[0];
+    return lv===undefined?null:{dir,z:null,src:dir>0?'soporte':'resistencia',entry:lv,stop:lv-dir*0.75*atr};
+  };
+  const nearest=()=>[pick(1),pick(-1)].filter(Boolean).sort((a,z)=>Math.abs(a.entry-p)-Math.abs(z.entry-p))[0]||null;
+  const c0=d?pick(d)||pick(-d):nearest();
+  let verdict='ESPERAR',why='No hay niveles cercanos para esperar una entrada.',plan=null;
+  if(c0){
+    const side=c0.dir>0?'compra':'venta',z=c0.z;
+    const touched=z&&b.slice(-3).some(x=>c0.dir>0?x.low<=z.hi:x.high>=z.lo),confirm=Math.sign(last.close-last.open)===c0.dir;
+    if(!d)why='Sin tendencia clara. Este es el nivel más cercano donde esperar una reacción.';
+    else if(c0.dir!==d)why='Tendencia '+trend+', pero no hay nivel a favor. Este nivel es contra la tendencia.';
+    else if(touched&&confirm){verdict=d>0?'COMPRAR':'VENDER';why='Tendencia '+trend+' y la zona ya reaccionó. La entrada es una orden pendiente en la zona, no al precio actual.'}
+    else why='Tendencia '+trend+'. Espera a que el precio llegue a la entrada.';
+    plan={side,src:c0.src,entry:c0.entry,stop:c0.stop,target:c0.entry+c0.dir*2*Math.abs(c0.entry-c0.stop)};
   }
   return{p,atr,e50,e200,trend,res,sup,zones,acc,verdict,why,plan,time:last.openTime};
 }
@@ -76,13 +85,13 @@ function draw(r,b){
   g.fillStyle='#93a69a';for(let k=0;k<5;k++){const p=lo+(hi-lo)*(k+.5)/5;if(![r.p,...(r.plan?[r.plan.entry,r.plan.stop,r.plan.target]:[])].some(u=>Math.abs(y(u)-y(p))<15))g.fillText(p.toFixed(2),W-R+4,y(p)+4)}
   g.fillStyle='#e8f0ea';if(!r.plan||![r.plan.entry,r.plan.stop,r.plan.target].some(u=>Math.abs(y(u)-y(r.p))<14))g.fillText(r.p.toFixed(2),W-R+4,y(r.p)+4);g.setLineDash([3,3]);g.strokeStyle='#e8f0ea';g.beginPath();g.moveTo(0,y(r.p));g.lineTo(xe,y(r.p));g.stroke();g.setLineDash([]);
   const q=r.plan;
-  if(q){const x0=xe+6,bw=20,z0=zs.map(a=>a[1]).find(z=>q.entry>=z.lo&&q.entry<=z.hi),from=z0?Math.max(0,x(z0.i)):(v.length-1)*w;
+  if(q){const x0=xe+6,bw=20,z0=zs.map(a=>a[1]).find(z=>q.entry>=z.lo&&q.entry<=z.hi),from=z0?Math.max(0,x(z0.i)):0;
     const box=(a,z,c)=>{g.fillStyle=`rgba(${c},.55)`;g.fillRect(x0,Math.min(y(a),y(z)),bw,Math.abs(y(a)-y(z)))};
     box(q.entry,q.target,'31,191,106');box(q.entry,q.stop,'255,107,107');
     g.setLineDash([5,3]);g.strokeStyle='#ffffff';g.lineWidth=1.5;g.beginPath();g.moveTo(from,y(q.entry));g.lineTo(x0+bw,y(q.entry));g.stroke();g.setLineDash([]);g.lineWidth=1;
     const tag=(txt,py,col)=>{g.fillStyle=col;g.fillRect(x0+bw+2,py-7,W-x0-bw-2,14);g.fillStyle='#04130a';g.fillText(txt,x0+bw+4,py+4)};
     tag('TP '+f(q.target),y(q.target),'#1fbf6a');tag('SL '+f(q.stop),y(q.stop),'#ff6b6b');tag('E '+f(q.entry),y(q.entry),'#ffffff')}
-  g.fillStyle='#e8f0ea';g.fillText(!q?'Sin entrada por ahora':r.verdict==='ESPERAR'?'Posible '+q.side+' (aún no se da)':'Señal de '+q.side,2,12);
+  g.fillStyle='#e8f0ea';g.fillText(!q?'Sin entrada por ahora':r.verdict==='ESPERAR'?'Posible '+q.side+' en '+q.src+' (esperar)':'Señal de '+q.side+' en '+q.src,2,12);
   const t=k=>new Date(k.openTime).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   g.fillStyle='#93a69a';g.fillText(t(v[0]),2,H-3);const e=t(v[v.length-1]);g.fillText(e,W-R-g.measureText(e).width,H-3);
 }
@@ -90,7 +99,7 @@ function render(r,tf,bars){
   const mins={'5m':5,'15m':15,'1h':60,'4h':240}[tf],age=(Date.now()-Date.parse(r.time))/60000;
   const stale=age>mins*3?'<p class="warn">Atención: la última vela es antigua (mercado cerrado o datos detenidos). No sirve para entrar ahora.</p>':'';
   $('out').innerHTML=`<div class="box"><div class="v ${r.verdict}">${r.verdict}</div><p>${r.why}</p>${stale}</div>
-  ${r.plan?`<div class="box"><b>${r.verdict==='ESPERAR'?'Posible entrada':'Entrada'} de ${r.plan.side}</b><br>Entrada: ${f(r.plan.entry)}<br>Stop: ${f(r.plan.stop)}<br>Objetivo (1:2): ${f(r.plan.target)}</div>`:''}
+  ${r.plan?`<div class="box"><b>${r.verdict==='ESPERAR'?'Posible entrada':'Entrada'} de ${r.plan.side} · ${r.plan.src}</b><br>Entrada: ${f(r.plan.entry)}<br>Stop: ${f(r.plan.stop)}<br>Objetivo (1:2): ${f(r.plan.target)}</div>`:''}
   <div class="box"><canvas id="ch" style="width:100%;height:360px;display:block"></canvas><small>Cajas: verde = order block de compra, rojo = order block de venta, azul = FVG alcista, amarillo = FVG bajista. Solo se muestra la zona más cercana de cada tipo que sigue sin usar.</small></div>
   <div class="box">Precio: ${f(r.p)}<br>Tendencia: ${r.trend}<br>Soporte: ${f(r.sup)}<br>Resistencia: ${f(r.res)}<br>Order block de compra: ${fz(r.zones.obB)}<br>Order block de venta: ${fz(r.zones.obS)}<br>FVG alcista: ${fz(r.zones.fvgB)}<br>FVG bajista: ${fz(r.zones.fvgS)}<br>Acumulación (20 velas): ${r.acc?'sí':'no'}<br><small>Última vela cerrada: ${new Date(r.time).toLocaleString('es')}</small></div>`;
   draw(r,bars);
