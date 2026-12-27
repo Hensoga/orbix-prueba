@@ -190,10 +190,12 @@ const BOT={
 const lista=sym=>[['libre','Análisis libre (tendencia, soportes y resistencias)'],...Object.entries(RUP).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(EMAX).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,'Cruce de EMAs 9/20/50 · 4h (en prueba)']),...Object.entries(BOT).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(STR).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)'])];
 const opciones=(el,l)=>el.innerHTML=l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 function levels(p){return `Entrada: ${f(p.entry)}<br>Stop (SL): ${f(p.stop)}<br>`+(p.tp.length?p.tp.map((t,i)=>`${p.tp.length>1?'TP'+(i+1):'Objetivo (TP)'}: ${f(t)} <small>(1:${(Math.abs(t-p.entry)/p.risk).toFixed(1)})</small>`).join('<br>'):'Sin objetivo fijo: se sale cuando el precio toca el stop, que va siguiendo la ganancia.')}
+const VIVAS={};
 async function velas(sym,tf,min){
   const res=await fetch(`https://biquote.io/api/${sym}/ohlc?interval=${tf}&limit=500`);
   if(!res.ok)throw new Error('el servicio respondió '+res.status);
-  const b=(await res.json()).bars.filter(x=>!x.isOpen).map(x=>({t:Date.parse(x.openTime)/1000,o:x.open,h:x.high,l:x.low,c:x.close})).sort((a,z)=>a.t-z.t);
+  const todas=(await res.json()).bars.map(x=>({t:Date.parse(x.openTime)/1000,o:x.open,h:x.high,l:x.low,c:x.close,v:x.isOpen})).sort((a,z)=>a.t-z.t),b=todas.filter(x=>!x.v);
+  VIVAS[sym+tf]=todas.find(x=>x.v)||null;
   if(b.length<min)throw new Error('llegaron solo '+b.length+' velas de '+tf);
   return b;
 }
@@ -211,6 +213,7 @@ async function martillo(key){
   if(r.state==='entrar'){const side=r.plan.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>La vela de confirmación (${r.signal.vela}) acaba de cerrar en un ${r.signal.z.kind}.</p>`;body=`<b>Entrada ahora, al precio actual</b><br>${levels(r.plan)}`}
   else if(r.state==='en curso'){const side=r.plan.d>0?'COMPRA':'VENTA';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side.toLowerCase()} que ya empezó el ${hora(r.when)}${r.st.k?' y ya tocó TP'+r.st.k:''}. Entrar tarde cambia el riesgo. Para ver otras zonas o temporalidades, elija «Análisis libre».</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(r.plan)}`}
   else{head=`<div class="v ESPERAR">ESPERAR</div>`+(r.plan?`<p>${r.plan.zone.touch<0?'Espera a que el precio llegue a la zona y deje un martillo'+(r.plan.d<0?' invertido':'')+'. Sin vela de confirmación no hay entrada.':'El precio ya está en la zona. Falta la vela de confirmación.'}</p>`:'<p>No hay una zona sin tocar para esperar.</p>');
+    const T=toque(cfg.sym,cfg.tf,b),zn=r.plan&&r.plan.zone;if(zn&&zn.touch<0&&(zn.d>0?T.lo<=zn.hi:T.hi>=zn.lo))head=`<div class="v ESPERAR">ESPERAR</div><p class="warn">La vela actual ya tocó la zona. No es una entrada pendiente: espere el cierre para ver si deja la vela de confirmación.</p>`;
     if(r.plan)body=`<b>Posible ${r.plan.d>0?'compra':'venta'} en ${r.plan.zone.kind}</b><br><small>Zona: ${f(r.plan.zone.lo)} a ${f(r.plan.zone.hi)}. Niveles aproximados: se fijan cuando cierre la vela.</small><br>${levels(r.plan)}`}
   const info=`<span class="tag">Estrategia en prueba</span><p>${s.regla}</p><b>Resultados simulados desde ${s.desde}</b><br>${s.n} operaciones · ${s.gana} % terminaron en ganancia<br>Ganancia media: ${s.cien} $ por cada 100 $ arriesgados<br>En el tramo más reciente: ${s.rec} $<br>${s.tp?'Llegaron a TP1 · TP2 · TP3: '+s.tp+' %<br>':''}Peor racha: ${s.racha} pérdidas seguidas${AVISO}`;
   pinta(head,body,info,r,b,[],cfg.tf);
@@ -242,8 +245,10 @@ async function bot(key){
   const info=`<span class="tag">Estrategia en prueba</span><p><b>${c.name}</b><br>${REGLA[c.k]}</p><p><small>${c.nota}</small></p><b>Simulación de estas reglas desde ${s.desde}</b><br>${s.n} operaciones · ${s.gana} % terminaron en ganancia<br>Ganancia media: ${s.cien} $ por cada 100 $ arriesgados<br>Últimos 12 meses: ${s.rec} $<br>Peor racha: ${s.racha} pérdidas seguidas${AVISO}<small>Se escogieron las que salieron bien entre muchas combinaciones probadas, así que parte del resultado puede ser suerte.</small>`;
   pinta(head,body,info,{plan,wait:[],p},b,lines,c.tf);
 }
+// Lo que ya recorrió la vela actual (en formación) y la última cerrada
+function toque(sym,tf,b){const u=b[b.length-1],v=VIVAS[sym+tf];return{hi:Math.max(u.h,v?v.h:u.h),lo:Math.min(u.l,v?v.l:u.l),p:v?v.c:u.c,viva:v}}
 // Lectura del gráfico: tendencia, soportes, resistencias y planes. Solo usa velas cerradas.
-function lectura(b){const n=b.length,p=b[n-1].c;let s=0;for(let i=n-14;i<n;i++){const q=b[i-1].c;s+=Math.max(b[i].h,q)-Math.min(b[i].l,q)}const a=s/14;
+function lectura(b,T){const n=b.length,p=T?T.p:b[n-1].c;let s=0;for(let i=n-14;i<n;i++){const q=b[i-1].c;s+=Math.max(b[i].h,q)-Math.min(b[i].l,q)}const a=s/14;
  const H=[],L=[];for(let i=3;i<n-3;i++){let h=true,l=true;for(let j=1;j<=3;j++){if(!(b[i].h>b[i-j].h&&b[i].h>=b[i+j].h))h=false;if(!(b[i].l<b[i-j].l&&b[i].l<=b[i+j].l))l=false}if(h)H.push(b[i].h);if(l)L.push(b[i].l)}
  const u=b.slice(-30),pts=[...H,...L,Math.max(...u.map(x=>x.h)),Math.min(...u.map(x=>x.l))].sort((x,y)=>x-y),N=[];
  for(const v of pts){const g=N[N.length-1];if(g&&v-g.lo<=.8*a){g.sum+=v;g.k++;g.hi=v}else N.push({lo:v,hi:v,sum:v,k:1})}
@@ -257,12 +262,15 @@ function lectura(b){const n=b.length,p=b[n-1].c;let s=0;for(let i=n-14;i<n;i++){
  const metas=(d,e,risk,lv)=>{const t=lv.map(g=>g.p).filter(v=>(v-e)*d>=risk).slice(0,2);return t.length?t:[e+d*2*risk]};
  const hacer=(d,tipo,e,sl,lv)=>{const risk=(e-sl)*d;return{d,tipo,entry:e,stop:sl,risk,tp:metas(d,e,risk,lv)}};
  const plan={};
- if(sup[0])plan.compra=hacer(1,'rebote',sup[0].p,sup[0].lo-.8*a,res);
- if(res[0])plan.venta=hacer(-1,'rebote',res[0].p,res[0].hi+.8*a,sup);
+ // un nivel que la vela ya tocó no se anuncia como entrada pendiente: se toma el siguiente sin tocar
+ const tocS=g=>!!T&&T.lo<=g.p+.1*a,tocR=g=>!!T&&T.hi>=g.p-.1*a,s1=sup.find(g=>!tocS(g)),r1=res.find(g=>!tocR(g));
+ const tocados={soportes:sup.filter(tocS).map(g=>g.p),resistencias:res.filter(tocR).map(g=>g.p)};
+ if(s1)plan.compra=hacer(1,'rebote',s1.p,s1.lo-.8*a,res);
+ if(r1)plan.venta=hacer(-1,'rebote',r1.p,r1.hi+.8*a,sup);
  if(res[0])plan.sube=hacer(1,'ruptura',res[0].hi+.2*a,res[0].p-a,res.slice(1));
  if(sup[0])plan.baja=hacer(-1,'ruptura',sup[0].lo-.2*a,sup[0].p+a,sup.slice(1));
  const pos=sup[0]&&res[0]?(p-sup[0].p)/(res[0].p-sup[0].p):null;
- return{p,a,tend,sup:sup.slice(0,3),res:res.slice(0,3),plan,pos}}
+ return{p,a,tend,sup:sup.slice(0,3),res:res.slice(0,3),plan,pos,tocados}}
 // ---------- estrategias de ruptura
 const RUP={
  rimp:{sym:'XAUUSD',tf:'1h',tp:2,name:'Ruptura con impulso · oro 1h',n:196,desde:'agosto 2023',gana:45,cien:34,rec:30,racha:6,
@@ -340,16 +348,17 @@ async function cruceEma(key){
 }
 // ---------- análisis libre
 async function libre(sym,tf){
-  const b=(await velas(sym,tf,100)).slice(-170),L=lectura(b),p=L.p,now=b[b.length-1].t+SEC[tf];DEC=decimales(p);
+  const b=(await velas(sym,tf,100)).slice(-170),T=toque(sym,tf,b),L=lectura(b,T),p=L.p,now=b[b.length-1].t+SEC[tf];DEC=decimales(p);
+  const aviso=[['resistencia',L.tocados.resistencias],['soporte',L.tocados.soportes]].filter(x=>x[1].length).map(([n,l])=>`<p class="warn">La vela ${T.viva?'actual':'más reciente'} ya tocó ${n==='resistencia'?'la resistencia':'el soporte'} ${l.map(f).join(' · ')}: no es una entrada pendiente. Espere el cierre y no persiga el precio.</p>`).join('');
   const P=L.plan,s1=L.sup[0],r1=L.res[0];
   const sitio=L.pos==null?(r1?'El precio está en el mínimo del tramo: no hay soporte debajo.':'El precio está en el máximo del tramo: no hay resistencia encima.'):L.pos<=.3?'El precio está cerca del soporte: mire la compra.':L.pos>=.7?'El precio está cerca de la resistencia: mire la venta.':'El precio está en la mitad del rango: mejor esperar a que llegue a un extremo.';
-  const head=`<div class="v ESPERAR">TENDENCIA ${L.tend.toUpperCase()}</div><p>${sitio}</p><p>${r1?'Resistencia: <b>'+L.res.map(g=>f(g.p)).join(' · ')+'</b><br>':''}${s1?'Soporte: <b>'+L.sup.map(g=>f(g.p)).join(' · ')+'</b>':''}</p>`;
+  const head=`<div class="v ESPERAR">TENDENCIA ${L.tend.toUpperCase()}</div><p>${sitio}</p>${aviso}<p>${r1?'Resistencia: <b>'+L.res.map(g=>f(g.p)).join(' · ')+'</b><br>':''}${s1?'Soporte: <b>'+L.sup.map(g=>f(g.p)).join(' · ')+'</b>':''}</p>`;
   const bloque=(q,titulo,como)=>q?`<b class="${q.d>0?'COMPRA':'VENTA'}">${titulo}</b><br><small>${como}</small><br>${levels(q)}`:'';
   const body=[bloque(P.compra,'Compra en el soporte','Solo si llega y deja una vela de rechazo alcista.'),
     bloque(P.venta,'Venta en la resistencia','Solo si llega y deja una vela de rechazo bajista.'),
     bloque(P.sube,'Compra por ruptura',r1?'Solo si una vela cierra por encima de '+f(P.sube?P.sube.entry:0)+'.':''),
     bloque(P.baja,'Venta por ruptura',s1?'Solo si una vela cierra por debajo de '+f(P.baja?P.baja.entry:0)+'.':'')].filter(Boolean).join('<hr>');
-  const zonas=zonesOf(b,tf).filter(z=>z.die>now&&!b.some(x=>x.t>=z.born&&(z.d>0?x.l<=z.hi:x.h>=z.lo))&&(z.d>0?z.hi<p:z.lo>p));
+  const zonas=zonesOf(b,tf).filter(z=>z.die>now&&![...b,...(T.viva?[T.viva]:[])].some(x=>x.t>=z.born&&(z.d>0?x.l<=z.hi:x.h>=z.lo))&&(z.d>0?z.hi<p:z.lo>p));
   const cerca=[1,-1].map(d=>zonas.filter(z=>z.d===d).sort((x,y)=>d>0?y.hi-x.hi:x.lo-y.lo)[0]).filter(Boolean);
   const info=(cerca.length?'<p>Order blocks / FVG sin tocar:<br>'+cerca.map(z=>`${z.kind} de ${z.d>0?'compra':'venta'}: ${f(z.lo)} a ${f(z.hi)}`).join('<br>')+'</p>':'')+'<p class="warn">Esto es una lectura del gráfico, no una señal probada. Probamos estas entradas en el historial de 8 activos y, por sí solas, NO dieron ganancia (quedaron en cero o en pérdida leve, sin contar spread). Úselas como guía y decida usted. No es recomendación de inversión.</p>';
   const lines=[...L.sup.slice(0,2).map(g=>({a:b.map(()=>g.p),c:'#1fbf6a'})),...L.res.slice(0,2).map(g=>({a:b.map(()=>g.p),c:'#ff6b6b'}))];
@@ -359,10 +368,10 @@ async function libre(sym,tf){
 // ---------- IA (programa propio en Cloudflare)
 const IA_URL='https://orbix-ia.fotosolar.workers.dev/';
 let SYM='',MIA='';
-function datosIA(b,tf){const n=b.length,C=b.map(x=>x.c),n5=v=>+v.toFixed(DEC),ema=k=>n>=k?n5(emaDe(C,k)[n-1]):null,I=ind(b),L=lectura(b.slice(-170));
+function datosIA(b,tf){const n=b.length,C=b.map(x=>x.c),n5=v=>+v.toFixed(DEC),ema=k=>n>=k?n5(emaDe(C,k)[n-1]):null,I=ind(b),T=toque(SYM,tf,b),L=lectura(b.slice(-170),T);
  const a=emaDe(C,12),z=emaDe(C,26),m=C.map((_,i)=>a[i]-z[i]),s=emaDe(m,9);
  const veredicto=[...$('out').querySelectorAll('.box')].slice(0,2).filter(x=>!x.querySelector('canvas')).map(x=>x.innerText).join(' | ').replace(/\s+/g,' ').slice(0,900);
- return{precio:n5(C[n-1]),estrategiaElegidaEnLaPagina:$('s').selectedOptions[0].text,resultadoDeLaPagina:veredicto,tendencia:L.tend,soportes:L.sup.map(g=>n5(g.p)),resistencias:L.res.map(g=>n5(g.p)),
+ return{aviso:'Un nivel que la vela actual o la última ya tocó NO se anuncia como entrada pendiente; dilo y usa el siguiente sin tocar.',precio:n5(T.p),velaEnFormacion:T.viva?{max:n5(T.viva.h),min:n5(T.viva.l),precio:n5(T.viva.c)}:null,nivelesYaTocados:{soportes:L.tocados.soportes.map(n5),resistencias:L.tocados.resistencias.map(n5)},estrategiaElegidaEnLaPagina:$('s').selectedOptions[0].text,resultadoDeLaPagina:veredicto,tendencia:L.tend,soportes:L.sup.map(g=>n5(g.p)),resistencias:L.res.map(g=>n5(g.p)),
   ema9:ema(9),ema20:ema(20),ema50:ema(50),ema200:ema(200),rsi14:+I.rsi[n-1].toFixed(1),atr14:n5(I.atr[n-1]),macdSobreSenal:m[n-1]>s[n-1],
   patronUltimaVela:gatillo(b,n-1,1)?gatillo(b,n-1,1)+' alcista':gatillo(b,n-1,-1)?gatillo(b,n-1,-1)+' bajista':'sin envolvente ni martillo',
   ultimas15velas_OHLC:b.slice(-15).map(x=>[x.o,x.h,x.l,x.c].map(n5))}}
