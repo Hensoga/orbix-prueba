@@ -173,7 +173,7 @@ const $=id=>document.getElementById(id);
 let DEC=2;const f=x=>x.toFixed(DEC);
 const decimales=p=>p>500?2:p>20?3:5;
 const hora=t=>new Date(t*1000).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-const ACT=[['XAUUSD','Oro (XAUUSD)'],['BTCUSD','Bitcoin'],['USTEC','Nasdaq 100'],['US30','Dow Jones (US30)'],['EURUSD','EURUSD'],['GBPUSD','GBPUSD'],['USDJPY','USDJPY'],['ETHUSD','Ethereum']];
+const ACT=[['XAUUSD','Oro (XAUUSD)'],['BTCUSD','Bitcoin'],['USTEC','Nasdaq 100'],['US30','Dow Jones (US30)'],['EURUSD','EURUSD'],['GBPUSD','GBPUSD'],['USDJPY','USDJPY'],['ETHUSD','Ethereum'],['GBPJPY','GBPJPY (libra yen)']];
 const BSTATS={"kzo15": {"n": 1766, "desde": "junio 2024", "gana": 68, "cien": 5, "rec": 6, "racha": 5}, "kzo1h": {"n": 583, "desde": "septiembre 2023", "gana": 69, "cien": 10, "rec": 4, "racha": 4}, "sto15": {"n": 570, "desde": "junio 2024", "gana": 37, "cien": 10, "rec": 18, "racha": 10}, "kzb1h": {"n": 583, "desde": "octubre 2024", "gana": 71, "cien": 8, "rec": 8, "racha": 5}, "kzn1h": {"n": 590, "desde": "septiembre 2023", "gana": 67, "cien": 8, "rec": 5, "racha": 4}, "kzn15": {"n": 1555, "desde": "junio 2024", "gana": 67, "cien": 7, "rec": 7, "racha": 6}, "stn1h": {"n": 157, "desde": "septiembre 2023", "gana": 42, "cien": 26, "rec": 27, "racha": 11}, "kzd1h": {"n": 610, "desde": "septiembre 2023", "gana": 66, "cien": 6, "rec": 3, "racha": 7}};
 const REGLA={
  kz:'Compra: el precio está sobre su media de 200 velas, el RSI pasa de 55 y queda un hueco (FVG) alcista. Venta: lo contrario, con RSI bajo 45. Se entra al cerrar la vela. Stop a 3 ATR. No tiene objetivo fijo: cuando hay ganancia, el stop sigue al precio a 1,5 ATR.',
@@ -187,7 +187,7 @@ const BOT={
  kzn15:{sym:'USTEC',tf:'15m',k:'kz',name:'Kill Zones FVG · Nasdaq 15m',nota:'Reglas de KZ_START (bot de oro) probadas aparte en Nasdaq.'},
  stn1h:{sym:'USTEC',tf:'1h',k:'stoch',name:'Bollinger + estocástico · Nasdaq 1h',nota:'Reglas de STOCH_BB (bot de oro) probadas aparte en Nasdaq. Son pocas operaciones: la cifra es menos segura.'},
  kzd1h:{sym:'US30',tf:'1h',k:'kz',name:'Kill Zones FVG · Dow 1h',nota:'Reglas de KZ_START (bot de oro) probadas aparte en Dow Jones.'}};
-const lista=sym=>[['libre','Análisis libre (tendencia, soportes y resistencias)'],...Object.entries(RUP).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(BOT).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(STR).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)'])];
+const lista=sym=>[['libre','Análisis libre (tendencia, soportes y resistencias)'],...Object.entries(RUP).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(EMAX).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,'Cruce de EMAs 9/20/50 · 4h (en prueba)']),...Object.entries(BOT).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(STR).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)'])];
 const opciones=(el,l)=>el.innerHTML=l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 function levels(p){return `Entrada: ${f(p.entry)}<br>Stop (SL): ${f(p.stop)}<br>`+(p.tp.length?p.tp.map((t,i)=>`${p.tp.length>1?'TP'+(i+1):'Objetivo (TP)'}: ${f(t)} <small>(1:${(Math.abs(t-p.entry)/p.risk).toFixed(1)})</small>`).join('<br>'):'Sin objetivo fijo: se sale cuando el precio toca el stop, que va siguiendo la ganancia.')}
 async function velas(sym,tf,min){
@@ -302,6 +302,41 @@ async function ruptura(key){
   const info=`<span class="tag">Estrategia en prueba</span><p><b>${c.name}</b><br>${c.regla}</p><p><small>${c.nota}</small></p><b>Simulación desde ${c.desde}</b><br>${c.n} operaciones · ${c.gana} % terminaron en ganancia<br>Ganancia media: ${c.cien} $ por cada 100 $ arriesgados<br>Últimos 12 meses: ${c.rec} $<br>Peor racha: ${c.racha} pérdidas seguidas${AVISO}<small>Se escogieron entre unas 11.000 combinaciones probadas, así que parte del resultado puede ser suerte.</small>`;
   pinta(head,body,info,{plan,wait:[],p},b,lines,c.tf);
 }
+// ---------- cruce de EMAs 9/20/50 con envolvente o martillo y MACD (4 horas)
+const EMAX={
+ xeur:{sym:'EURUSD',n:54,gana:43,cien:27,rec:31,racha:4},
+ xgbp:{sym:'GBPUSD',n:55,gana:38,cien:12,rec:13,racha:5},
+ xjpy:{sym:'USDJPY',n:63,gana:38,cien:11,rec:41,racha:7},
+ xgj:{sym:'GBPJPY',n:60,gana:37,cien:10,rec:-5,racha:8}};
+const emaDe=(v,n)=>{const e=[v[0]];for(let i=1;i<v.length;i++)e[i]=e[i-1]+(v[i]-e[i-1])*2/(n+1);return e};
+function gatillo(b,i,d){const x=b[i],p=b[i-1],cuerpo=Math.abs(x.c-x.o),rango=x.h-x.l;
+ const env=(x.c-x.o)*d>0&&(p.c-p.o)*d<0&&(x.c-p.o)*d>=0&&(x.o-p.c)*d<=rango*.05;
+ const fav=d>0?Math.min(x.o,x.c)-x.l:x.h-Math.max(x.o,x.c),con=d>0?x.h-Math.max(x.o,x.c):Math.min(x.o,x.c)-x.l;
+ const mart=fav>=2*cuerpo&&con<=Math.max(cuerpo,rango*.15)&&rango>0;
+ return env?'vela envolvente':mart?(d>0?'martillo':'estrella fugaz'):null}
+function motorEma(b){const n=b.length,C=b.map(x=>x.c),e9=emaDe(C,9),e20=emaDe(C,20),e50=emaDe(C,50),a=emaDe(C,12),z=emaDe(C,26),macd=C.map((_,i)=>a[i]-z[i]),sig=emaDe(macd,9);
+ const sobre=(i,d)=>(e9[i]-e20[i])*d>0&&(e9[i]-e50[i])*d>0;const cr={1:0,'-1':0};let open=null,busy=-1,pend=null;
+ for(let i=60;i<n;i++){
+  if(open&&i>open.i){const d=open.d,y=b[i];if(((d>0?y.l:y.h)-open.stop)*d<=0||((d>0?y.h:y.l)-open.tp)*d>=0){open=null;busy=i}}
+  for(const d of [1,-1]){if(!sobre(i,d)){cr[d]=0;continue}if(!sobre(i-1,d))cr[d]=i;
+   if(i<40||open||!cr[d]||i-cr[d]>3||i<=busy||(macd[i]-sig[i])*d<=0)continue;
+   const g=gatillo(b,i,d);if(!g)continue;
+   let at=0;for(let j=i-13;j<=i;j++)at+=Math.max(b[j].h,b[j-1].c)-Math.min(b[j].l,b[j-1].c);at/=14;
+   let ext=d>0?Infinity:-Infinity;for(let j=i-4;j<=i;j++)ext=d>0?Math.min(ext,b[j].l):Math.max(ext,b[j].h);
+   const e=b[i].c,stop=ext-d*.2*at,risk=(e-stop)*d;if(risk<=0)continue;
+   open={d,i,entry:e,stop,risk,tp:e+d*2*risk,g,t:b[i].t};cr[d]=0;if(i===n-1)pend=open}}
+ return{e9,e20,e50,macd,sig,cr,open,pend}}
+async function cruceEma(key){
+  const c=EMAX[key],b=await velas(c.sym,'4h',150),n=b.length,p=b[n-1].c,R=motorEma(b);DEC=decimales(p);
+  const o=R.open,plan=o?{d:o.d,entry:o.entry,stop:o.stop,risk:o.risk,tp:[o.tp]}:null;let head,body='';
+  if(R.pend){const side=o.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>Cruce confirmado con ${o.g} y MACD en la vela que acaba de cerrar.</p>`;body=`<b>Entrada ahora, al precio actual</b><br>${levels(plan)}`}
+  else if(o){const side=o.d>0?'compra':'venta';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side} que ya empezó el ${hora(o.t+14400)}. Entrar tarde cambia el riesgo.</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(plan)}`}
+  else{const i=n-1,si=v=>v?'✅':'⬜';head='<div class="v ESPERAR">ESPERAR</div><p>Todavía no hay señal.</p>';
+    const d=R.cr[1]?1:R.cr[-1]?-1:(R.e9[i]>R.e20[i]?-1:1),cr=R.cr[d],hace=cr?i-cr:null,vivo=cr&&hace<=3;
+    body=`<b>Qué falta para una ${d>0?'compra':'venta'}</b><br>${si(vivo)} La EMA 9 cruza ${d>0?'sobre':'bajo'} la 20 y la 50${cr?` <small>(cruzó hace ${hace} velas${vivo?'':': ya pasó el plazo, hay que esperar otro cruce'})</small>`:''}<br>${si((R.macd[i]-R.sig[i])*d>0)} MACD ${d>0?'sobre':'bajo'} su señal<br>${si(gatillo(b,i,d))} Vela envolvente o ${d>0?'martillo':'estrella fugaz'}<br><small>Las tres deben cumplirse al cierre de una vela, máximo 3 velas después del cruce.</small>`}
+  const info=`<span class="tag">Estrategia en prueba</span><p><b>Cruce de EMAs 9/20/50 · ${c.sym} 4 horas</b><br>Compra: la EMA 9 cruza por encima de la 20 y la 50; se confirma con vela envolvente o martillo y con el MACD sobre su señal, máximo 3 velas después del cruce. Venta: lo contrario, con envolvente o estrella fugaz. Stop más allá del extremo de las últimas 5 velas. Objetivo al doble del riesgo.</p><p><small>Programada como bot y en prueba en demo desde diciembre 2026. En el probador de MetaTrader 5 (XM, con spread, 2021 a 2026, los 4 pares juntos) hizo 425 operaciones y ganó en promedio 13 $ por cada 100 $ arriesgados. En simulación de 2011 a 2023 también quedó en positivo en los 4 pares. Ha llegado a tener 10 pérdidas seguidas. Las velas de 4 horas de su broker pueden cortar a otra hora y dar señales distintas.</small></p><b>Simulación de este par con velas cortadas como las de esta página (historial de XM), desde noviembre 2023</b><br>${c.n} operaciones · ${c.gana} % terminaron en ganancia<br>Ganancia media: ${c.cien} $ por cada 100 $ arriesgados<br>Últimos 12 meses: ${c.rec} $<br>Peor racha: ${c.racha} pérdidas seguidas${AVISO}`;
+  pinta(head,body,info,{plan,wait:[],p},b,[{a:R.e9,c:'#f5c542'},{a:R.e20,c:'#c77dff'},{a:R.e50,c:'#5aa9ff'}],'4h');
+}
 // ---------- análisis libre
 async function libre(sym,tf){
   const b=(await velas(sym,tf,100)).slice(-170),L=lectura(b),p=L.p,now=b[b.length-1].t+SEC[tf];DEC=decimales(p);
@@ -325,7 +360,7 @@ const ver=()=>$('tfbox').style.display=$('s').value==='libre'?'':'none';
 opciones($('a'),ACT);pon();$('a').onchange=pon;$('s').onchange=ver;
 $('go').onclick=async()=>{
   const k=$('s').value;$('out').textContent='Trayendo precios…';$('go').disabled=true;
-  try{if(k==='libre')await libre($('a').value,$('tf').value);else if(RUP[k])await ruptura(k);else if(BOT[k])await bot(k);else await martillo(k)}
+  try{if(k==='libre')await libre($('a').value,$('tf').value);else if(RUP[k])await ruptura(k);else if(EMAX[k])await cruceEma(k);else if(BOT[k])await bot(k);else await martillo(k)}
   catch(e){$('out').innerHTML='<div class="box warn">No se pudieron traer los precios: '+e.message.replace(/</g,'')+'</div>'}
   $('go').disabled=false;
 };
