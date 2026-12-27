@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Orbix · estrategias en prueba</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Orbix · análisis y estrategias en prueba</title>
 <style>
 body{margin:0;background:#0b0f0d;color:#e8f0ea;font:16px/1.5 system-ui,sans-serif}
 main{max-width:560px;margin:0 auto;padding:20px}
@@ -9,16 +9,18 @@ button{background:#1fbf6a;color:#04130a;font-weight:700;cursor:pointer}
 .v{font-size:30px;font-weight:800;text-align:center}.COMPRAR{color:#1fbf6a}.VENDER{color:#ff6b6b}.ESPERAR{color:#f2c14e}
 .warn{color:#f2c14e}small{color:#93a69a}
 .COMPRA{color:#1fbf6a}.VENTA{color:#ff6b6b}.tag{display:inline-block;border:1px solid #f2c14e;color:#f2c14e;border-radius:20px;padding:0 10px;font-size:13px}
-#s{max-width:100%}
+#s{max-width:100%}label{display:block;font-size:13px;color:#93a69a}
 </style></head><body><main>
-<h1>Orbix · estrategias en prueba</h1>
+<h1>Orbix · análisis y estrategias en prueba</h1>
 <p><small>Sin IA todavía: el cálculo es por reglas fijas. Prueba educativa, no es recomendación de inversión. Datos: biquote (indicativos, pueden diferir de su broker).</small></p>
-<select id="s"><option value="oro1">Oro 1h · martillo · 3 TP</option><option value="btc1">Bitcoin 1h · martillo · TP 1:2</option></select>
+<label for="a">Activo</label><select id="a"></select>
+<label for="s">Qué quiere ver</label><select id="s"></select>
+<div id="tfbox"><label for="tf">Temporalidad</label><select id="tf"><option value="15m">15 minutos</option><option value="1h" selected>1 hora</option><option value="4h">4 horas</option></select></div>
 <button id="go">Analizar</button>
 <div id="out"></div>
 </main>
 <script>
-const SEC={'1h':3600,'4h':14400};
+const SEC={'15m':900,'1h':3600,'4h':14400};
 const STR={
  oro1:{sym:'XAUUSD',tf:'1h',conf:'martillo',stop:'mecha',walls:['1h','4h'],exit:'tercios',name:'Oro 1h · martillo'},
  btc1:{sym:'BTCUSD',tf:'1h',conf:'martillo',stop:'zona',walls:['1h','4h'],exit:'dos',name:'Bitcoin 1h · martillo'}};
@@ -91,26 +93,75 @@ function engine(b,wallBars,cfg){
 const STATS={
  oro1:{n:380,desde:'junio 2024',gana:36,cien:27,rec:15,tp:'47 · 35 · 30',racha:10,regla:'El precio toca por primera vez un order block o FVG de 1h y aparece un martillo (compra) o martillo invertido (venta). Stop detrás de la mecha. Se cierra un tercio en cada TP; el stop no se mueve.'},
  btc1:{n:365,desde:'abril 2025',gana:38,cien:15,rec:19,tp:null,racha:11,regla:'El precio toca por primera vez un order block o FVG de 1h y aparece un martillo (compra) o martillo invertido (venta). Stop detrás de la zona. Un solo objetivo: el doble del riesgo (1:2).'}};
-const $=id=>document.getElementById(id),f=x=>x.toFixed(2);
-const hora=t=>new Date(t*1000).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-function levels(p){return `Entrada: ${f(p.entry)}<br>Stop (SL): ${f(p.stop)}<br>`+p.tp.map((t,i)=>`${p.tp.length>1?'TP'+(i+1):'Objetivo (TP)'}: ${f(t)} <small>(1:${(Math.abs(t-p.entry)/p.risk).toFixed(1)})</small>`).join('<br>')}
-function draw(r,b){
+// Reglas portadas de los EA (KZ_START v2.10, STOCH_BB v2.00, TRR v2.00). Sin spread.
+function ind(b){const n=b.length,atr=Array(n),ma=Array(n),ema=Array(n),rsi=Array(n);let st=0,sc=0,g=0,l=0;const tr=Array(n);
+for(let i=0;i<n;i++){const x=b[i],p=i?b[i-1].c:x.c;tr[i]=Math.max(x.h,p)-Math.min(x.l,p);st+=tr[i];if(i>=14)st-=tr[i-14];sc+=x.c;if(i>=200)sc-=b[i-200].c;
+atr[i]=i>=13?st/14:null;ma[i]=i>=199?sc/200:null;ema[i]=i?ema[i-1]+(x.c-ema[i-1])*2/201:x.c;
+if(i){const d=x.c-p,u=Math.max(d,0),w=Math.max(-d,0);if(i<=14){g+=u/14;l+=w/14}else{g=(g*13+u)/14;l=(l*13+w)/14}rsi[i]=i>=14?(l===0?100:100-100/(1+g/l)):null}}
+return{atr,ma,ema,rsi}}
+function swings(b){const n=b.length,H=Array(n).fill(false),L=Array(n).fill(false);for(let i=3;i<n-3;i++){H[i]=[1,2,3].every(j=>b[i].h>b[i-j].h&&b[i].h>=b[i+j].h);L[i]=[1,2,3].every(j=>b[i].l<b[i-j].l&&b[i].l<=b[i+j].l)}return{H,L}}
+// ¿señal en la vela cerrada i? devuelve dirección 1/-1/0
+const SIG={
+kz(b,I,i){const c=b[i].c,a=I.atr[i];if(I.ma[i]==null||I.rsi[i]==null)return 0;
+ if(c>I.ma[i]&&I.rsi[i]>55&&b[i].l>b[i-2].h&&b[i].l-b[i-2].h>=.2*a)return 1;
+ if(c<I.ma[i]&&I.rsi[i]<45&&b[i].h<b[i-2].l&&b[i-2].l-b[i].h>=.2*a)return -1;return 0},
+stoch(b,I,i,sec){const h=Math.floor((b[i].t+sec)/3600)%24;if(!(h>=2&&h<20))return 0;let m=0;for(let k=i-19;k<=i;k++)m+=b[k].c;m/=20;let v=0;for(let k=i-19;k<=i;k++)v+=(b[k].c-m)**2;const sd=Math.sqrt(v/20);
+ let nu=0,de=0;for(let k=i-2;k<=i;k++){let lo=1e18,hi=-1e18;for(let j=k-13;j<=k;j++){lo=Math.min(lo,b[j].l);hi=Math.max(hi,b[j].h)}nu+=b[k].c-lo;de+=hi-lo}const K=de?100*nu/de:50,x=b[i];
+ if(x.l<=m-2.5*sd&&K<20&&x.c>=I.ema[i])return 1;if(x.h>=m+2.5*sd&&K>80&&x.c<=I.ema[i])return -1;return 0}
+};
+// Simula la estrategia desde la vela "from". Devuelve operaciones, la abierta y la señal pendiente.
+function run(name,b,sec,from){const I=ind(b),n=b.length,T=[];let open=null,pending=null,extra={};
+ let S,sh=0,sl=0,dir=0,start=0,used=-1;if(name==='trr')S=swings(b);
+ for(let i=3;i<n;i++){
+  // gestión de la operación abierta en la vela i
+  if(open&&i>=open.i){const x=b[i],d=open.d;let ex=null,R;
+   if(((d>0?x.l:x.h)-open.sl)*d<=0){ex=((x.o-open.sl)*d<=0&&i>open.i)?x.o:open.sl;R=(ex-open.e)*d/open.risk}
+   else if(open.tp!=null&&((d>0?x.h:x.l)-open.tp)*d>=0){ex=open.tp;R=(ex-open.e)*d/open.risk}
+   else if(name==='kz'){const ns=(d>0?x.h:x.l)-d*1.5*open.a;if((ns-open.e)*d>0&&(ns-open.sl)*d>=.1*open.a){open.sl=ns;if((x.c-ns)*d<=0){ex=ns;R=(ex-open.e)*d/open.risk}}}
+   else if(name==='trr'&&!open.be&&((d>0?x.h:x.l)-open.e)*d>=open.risk){open.be=true;open.sl=open.e;if((x.c-open.e)*d<=0){ex=open.e;R=0}}
+   if(ex!=null){T.push({t:open.t,d,R,xt:x.t,i:open.i,xi:i});open=null}}
+  // estructura de TRR (vela i cerrada)
+  if(name==='trr'){const c=i-3;if(S.H[c])sh=b[c].h;if(S.L[c])sl=b[c].l;
+   if(sh>0&&b[i].c>sh){if(dir!==1){dir=1;start=i}sh=0}else if(sl>0&&b[i].c<sl){if(dir!==-1){dir=-1;start=i}sl=0}
+   extra={dir,start,used}}
+  if(i<from||open||I.atr[i]==null)continue;
+  // señal con la vela i cerrada -> entrada en la apertura de i+1
+  let d=0,base=null;
+  if(name!=='trr')d=SIG[name](b,I,i,sec);
+  else{if(!dir||used===start)continue;const limit=Math.min(i+1-start,150);if(limit<5)continue;const a=I.atr[i];
+   let hi=i-1;for(let k=i-1;k>i-1-(limit-1)&&k>=0;k--){if(dir>0?b[k].h>b[hi].h:b[k].l<b[hi].l)hi=k}
+   if(i+1-hi<4)continue;const level=dir>0?b[hi].h:b[hi].l;let pb=dir>0?1e18:-1e18;for(let k=hi+1;k<=i;k++)pb=dir>0?Math.min(pb,b[k].l):Math.max(pb,b[k].h);
+   extra={dir,start,used,level,pb,a};
+   if((level-pb)*dir<a||(b[i].c-level)*dir<=.1*a)continue;
+   base=pb;for(let k=hi-1;k>Math.max(hi-150,3);k--){const q=dir>0?b[k].l:b[k].h;if((dir>0?S.L:S.H)[k]&&(pb-q)*dir>0){base=q;break}}d=dir}
+  if(!d)continue;
+  const a=I.atr[i],last=i===n-1,e=last?b[i].c:b[i+1].o;let risk,tp=null;
+  if(name==='kz')risk=3*a;else if(name==='stoch'){risk=1.5*a;tp=e+d*2*risk}else{risk=(e-(base-d*.3*a))*d;if(risk<=0||risk>8*a)continue;tp=e+d*3*risk}
+  const pos={d,e,risk,sl:e-d*risk,sl0:e-d*risk,tp,a,i:i+1,t:last?b[i].t+sec:b[i+1].t,be:false};
+  if(name==='trr')used=start;
+  if(last)pending=pos;else open=pos;
+ }
+ return{T,open,pending,I,extra}}
+// Une velas antiguas de una temporalidad mayor (repartidas) con las velas reales
+function unir(real,mayor,sec,secM){const k=secM/sec,pre=[];for(const x of mayor){if(x.t+secM>real[0].t)continue;for(let j=0;j<k;j++){const o=x.o+(x.c-x.o)*j/k,c=x.o+(x.c-x.o)*(j+1)/k;pre.push({t:x.t+j*sec,o,h:Math.max(o,c),l:Math.min(o,c),c})}}return{b:pre.concat(real),from:pre.length}}
+function draw(r,b,lines=[]){
   const p=r.plan,zs=(r.signal?[r.signal.z]:r.wait).filter(Boolean);
   const n=b.length,old=zs.length?zs.map(z=>{const i=b.findIndex(x=>x.t>=z.t);return i<0?n:i}):[n];
   const first=Math.max(0,n-Math.min(160,Math.max(70,n-Math.min(...old)+5))),v=b.slice(first);
   const cv=$('ch'),W=cv.clientWidth,H=360,dp=window.devicePixelRatio||1;cv.width=W*dp;cv.height=H*dp;
   const g=cv.getContext('2d');g.scale(dp,dp);
-  const all=[...v.map(x=>x.h),...v.map(x=>x.l),...zs.flatMap(z=>[z.lo,z.hi]),...(p?[p.entry,p.stop,...p.tp]:[])];
+  const all=[...v.map(x=>x.h),...v.map(x=>x.l),...zs.flatMap(z=>[z.lo,z.hi]),...(p?[p.entry,p.stop,...p.tp]:[]),...lines.flatMap(l=>l.a.slice(first).filter(q=>q!=null))];
   let hi=Math.max(...all),lo=Math.min(...all);const pad=(hi-lo)*.05||1;hi+=pad;lo-=pad;
   const R=78,xe=W-R-30,w=xe/v.length,y=q=>(hi-q)/(hi-lo)*(H-20)+4,x=t=>{const i=v.findIndex(k=>k.t>=t);return (i<0?v.length:i)*w};
   g.font='11px system-ui';
   for(const z of zs){const c=z.d>0?'31,191,106':'255,107,107',x0=x(z.t);g.fillStyle=`rgba(${c},.22)`;g.strokeStyle=`rgb(${c})`;const h=Math.max(2,y(z.lo)-y(z.hi));g.fillRect(x0,y(z.hi),xe-x0,h);g.strokeRect(x0,y(z.hi),xe-x0,h)}
   v.forEach((k,i)=>{const col=k.c>=k.o?'#1fbf6a':'#ff6b6b',cx=i*w+w/2;g.strokeStyle=g.fillStyle=col;g.beginPath();g.moveTo(cx,y(k.h));g.lineTo(cx,y(k.l));g.stroke();g.fillRect(i*w+w*.15,y(Math.max(k.o,k.c)),w*.7,Math.max(1,Math.abs(y(k.o)-y(k.c))))});
   for(const z of zs){g.fillStyle=z.d>0?'#1fbf6a':'#ff6b6b';g.fillText(z.kind+(z.d>0?' compra':' venta'),Math.max(2,Math.min(x(z.t),xe-110)),y(z.hi)-3)}
+  for(const l of lines){g.strokeStyle=l.c;g.beginPath();let on=false;l.a.slice(first).forEach((q,i)=>{if(q==null)return;const cx=i*w+w/2;on?g.lineTo(cx,y(q)):g.moveTo(cx,y(q));on=true});g.stroke()}
   g.setLineDash([3,3]);g.strokeStyle='#93a69a';g.beginPath();g.moveTo(0,y(r.p));g.lineTo(xe,y(r.p));g.stroke();g.setLineDash([]);
   if(p){const x0=xe+5,bw=18,far=p.tp[p.tp.length-1];
     const box=(a,z,c)=>{g.fillStyle=`rgba(${c},.55)`;g.fillRect(x0,Math.min(y(a),y(z)),bw,Math.abs(y(a)-y(z)))};
-    box(p.entry,far,'31,191,106');box(p.entry,p.stop,'255,107,107');
+    if(far!=null)box(p.entry,far,'31,191,106');box(p.entry,p.stop,'255,107,107');
     g.setLineDash([5,3]);g.strokeStyle='#fff';g.beginPath();g.moveTo(zs[0]?x(zs[0].t):0,y(p.entry));g.lineTo(x0+bw,y(p.entry));g.stroke();g.setLineDash([]);
     const used=[];const tags=[['E ',p.entry,'#ffffff'],['SL ',p.stop,'#ff6b6b'],...p.tp.map((t,i)=>[p.tp.length>1?'TP'+(i+1)+' ':'TP ',t,'#1fbf6a'])].map(a=>({txt:a[0]+f(a[1]),yy:y(a[1]),col:a[2]})).sort((a,z)=>a.yy-z.yy);
     let prev=-99;for(const t of tags){t.yy=Math.max(t.yy,prev+14);prev=t.yy}
@@ -118,31 +169,98 @@ function draw(r,b){
   }else{g.fillStyle='#e8f0ea';g.fillText(f(r.p),W-R+4,y(r.p)+4)}
   g.fillStyle='#93a69a';g.fillText(hora(v[0].t),2,H-3);const e=hora(v[v.length-1].t);g.fillText(e,xe-g.measureText(e).width,H-3);
 }
-function render(key,r,b){
-  const s=STATS[key],last=b[b.length-1],age=Date.now()/1000-last.t;
-  const stale=age>3*3600?'<p class="warn">Atención: la última vela es antigua (mercado cerrado o datos detenidos). No sirve para entrar ahora.</p>':'';
-  let head,body='';
-  if(r.state==='entrar'){const side=r.plan.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>La vela de confirmación (${r.signal.vela}) acaba de cerrar en un ${r.signal.z.kind}.</p>`;body=`<b>Entrada ahora, al precio actual</b><br>${levels(r.plan)}`}
-  else if(r.state==='en curso'){const side=r.plan.d>0?'COMPRA':'VENTA';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side.toLowerCase()} que ya empezó el ${hora(r.when)}${r.st.k?' y ya tocó TP'+r.st.k:''}. Entrar tarde cambia el riesgo.</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(r.plan)}`}
-  else{head=`<div class="v ESPERAR">ESPERAR</div>`+(r.plan?`<p>${r.plan.zone.touch<0?'Espera a que el precio llegue a la zona y deje un martillo'+(r.plan.d<0?' invertido':'')+'. Sin vela de confirmación no hay entrada.':'El precio ya está en la zona. Falta la vela de confirmación.'}</p>`:'<p>No hay una zona sin tocar para esperar.</p>');
-    if(r.plan)body=`<b>Posible ${r.plan.d>0?'compra':'venta'} en ${r.plan.zone.kind}</b><br><small>Zona: ${f(r.plan.zone.lo)} a ${f(r.plan.zone.hi)}. Niveles aproximados: se fijan cuando cierre la vela.</small><br>${levels(r.plan)}`}
-  $('out').innerHTML=`<div class="box">${head}${stale}</div>${body?`<div class="box">${body}</div>`:''}
-  <div class="box"><canvas id="ch" style="width:100%;height:360px;display:block"></canvas><small>Precio: ${f(r.p)} · Última vela cerrada: ${hora(last.t)}</small></div>
-  <div class="box"><span class="tag">Estrategia en prueba</span><p>${s.regla}</p><b>Resultados simulados desde ${s.desde}</b><br>${s.n} operaciones · ${s.gana} % terminaron en ganancia<br>Ganancia media: ${s.cien} $ por cada 100 $ arriesgados<br>En el tramo más reciente: ${s.rec} $<br>${s.tp?'Llegaron a TP1 · TP2 · TP3: '+s.tp+' %<br>':''}Peor racha: ${s.racha} pérdidas seguidas<p class="warn">Las cifras NO incluyen spread ni comisiones: reste los de su broker. Son simulaciones con historial, no resultados reales, y no garantizan ganancias.</p></div>`;
-  draw(r,b);
-}
-async function velas(sym,tf){
+const $=id=>document.getElementById(id);
+let DEC=2;const f=x=>x.toFixed(DEC);
+const decimales=p=>p>500?2:p>20?3:5;
+const hora=t=>new Date(t*1000).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const ACT=[['XAUUSD','Oro (XAUUSD)'],['BTCUSD','Bitcoin'],['USTEC','Nasdaq 100'],['US30','Dow Jones (US30)'],['EURUSD','EURUSD'],['GBPUSD','GBPUSD'],['USDJPY','USDJPY'],['ETHUSD','Ethereum']];
+const BSTATS={"kzo15": {"n": 1766, "desde": "junio 2024", "gana": 68, "cien": 5, "rec": 6, "racha": 5}, "kzo1h": {"n": 583, "desde": "septiembre 2023", "gana": 69, "cien": 10, "rec": 4, "racha": 4}, "sto15": {"n": 570, "desde": "junio 2024", "gana": 37, "cien": 10, "rec": 18, "racha": 10}, "kzb1h": {"n": 583, "desde": "octubre 2024", "gana": 71, "cien": 8, "rec": 8, "racha": 5}, "kzn1h": {"n": 590, "desde": "septiembre 2023", "gana": 67, "cien": 8, "rec": 5, "racha": 4}, "kzn15": {"n": 1555, "desde": "junio 2024", "gana": 67, "cien": 7, "rec": 7, "racha": 6}, "stn1h": {"n": 157, "desde": "septiembre 2023", "gana": 42, "cien": 26, "rec": 27, "racha": 11}, "kzd1h": {"n": 610, "desde": "septiembre 2023", "gana": 66, "cien": 6, "rec": 3, "racha": 7}};
+const REGLA={
+ kz:'Compra: el precio está sobre su media de 200 velas, el RSI pasa de 55 y queda un hueco (FVG) alcista. Venta: lo contrario, con RSI bajo 45. Se entra al cerrar la vela. Stop a 3 ATR. No tiene objetivo fijo: cuando hay ganancia, el stop sigue al precio a 1,5 ATR.',
+ stoch:'Compra: el precio toca la banda de Bollinger inferior (20; 2,5) con el estocástico bajo 20, estando sobre la media exponencial de 200. Venta: lo contrario (banda superior, estocástico sobre 80, bajo la media). Stop a 1,5 ATR y objetivo al doble del riesgo. Solo en horario operativo.'};
+const BOT={
+ kzo15:{sym:'XAUUSD',tf:'15m',k:'kz',name:'KZ_START · oro 15m',nota:'Son las reglas de nuestro bot KZ_START en oro. El bot real, probado en MetaTrader 4 de 2025 a diciembre 2026, dio +64 % (caída máxima 18 %) y en cuenta demo, agosto a noviembre 2026, +1.293 en 55 operaciones. En 2020 a 2024 perdió.'},
+ sto15:{sym:'XAUUSD',tf:'15m',k:'stoch',name:'STOCH_BB · oro 15m',nota:'Son las reglas de nuestro bot STOCH_BB en oro. El bot real, probado en MetaTrader 4 de 2025 a diciembre 2026, dio +51 % y en cuenta demo, agosto a noviembre 2026, +67.'},
+ kzo1h:{sym:'XAUUSD',tf:'1h',k:'kz',name:'Kill Zones FVG · oro 1h',nota:'Reglas de KZ_START probadas aparte en 1 hora. El bot real trabaja en 15 minutos.'},
+ kzb1h:{sym:'BTCUSD',tf:'1h',k:'kz',name:'Kill Zones FVG · Bitcoin 1h',nota:'Reglas de KZ_START (bot de oro) probadas aparte en Bitcoin.'},
+ kzn1h:{sym:'USTEC',tf:'1h',k:'kz',name:'Kill Zones FVG · Nasdaq 1h',nota:'Reglas de KZ_START (bot de oro) probadas aparte en Nasdaq.'},
+ kzn15:{sym:'USTEC',tf:'15m',k:'kz',name:'Kill Zones FVG · Nasdaq 15m',nota:'Reglas de KZ_START (bot de oro) probadas aparte en Nasdaq.'},
+ stn1h:{sym:'USTEC',tf:'1h',k:'stoch',name:'Bollinger + estocástico · Nasdaq 1h',nota:'Reglas de STOCH_BB (bot de oro) probadas aparte en Nasdaq. Son pocas operaciones: la cifra es menos segura.'},
+ kzd1h:{sym:'US30',tf:'1h',k:'kz',name:'Kill Zones FVG · Dow 1h',nota:'Reglas de KZ_START (bot de oro) probadas aparte en Dow Jones.'}};
+const lista=sym=>[['libre','Análisis libre (zonas del gráfico)'],...Object.entries(BOT).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(STR).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)'])];
+const opciones=(el,l)=>el.innerHTML=l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+function levels(p){return `Entrada: ${f(p.entry)}<br>Stop (SL): ${f(p.stop)}<br>`+(p.tp.length?p.tp.map((t,i)=>`${p.tp.length>1?'TP'+(i+1):'Objetivo (TP)'}: ${f(t)} <small>(1:${(Math.abs(t-p.entry)/p.risk).toFixed(1)})</small>`).join('<br>'):'Sin objetivo fijo: se sale cuando el precio toca el stop, que va siguiendo la ganancia.')}
+async function velas(sym,tf,min){
   const res=await fetch(`https://biquote.io/api/${sym}/ohlc?interval=${tf}&limit=500`);
   if(!res.ok)throw new Error('el servicio respondió '+res.status);
   const b=(await res.json()).bars.filter(x=>!x.isOpen).map(x=>({t:Date.parse(x.openTime)/1000,o:x.open,h:x.high,l:x.low,c:x.close})).sort((a,z)=>a.t-z.t);
-  if(b.length<150)throw new Error('llegaron solo '+b.length+' velas de '+tf);
-  return b.slice(-170);
+  if(b.length<min)throw new Error('llegaron solo '+b.length+' velas de '+tf);
+  return b;
 }
+const vieja=(b,tf)=>Date.now()/1000-(b[b.length-1].t+SEC[tf])>Math.max(3600,2*SEC[tf])?'<p class="warn">Atención: la última vela es antigua (mercado cerrado o datos detenidos). No sirve para entrar ahora.</p>':'';
+function pinta(head,body,info,r,b,lines,tf){
+  $('out').innerHTML=`<div class="box">${head}${vieja(b,tf)}</div>${body?`<div class="box">${body}</div>`:''}<div class="box"><canvas id="ch" style="width:100%;height:360px;display:block"></canvas><small>Precio: ${f(r.p)} · Última vela cerrada: ${hora(b[b.length-1].t)}</small></div>${info?`<div class="box">${info}</div>`:''}`;
+  draw(r,b,lines||[]);
+}
+const AVISO='<p class="warn">Las cifras NO incluyen spread ni comisiones: reste los de su broker. El margen de ganancia es pequeño y un spread alto puede dejarlo en pérdida. Son simulaciones con historial, no resultados reales, y no garantizan ganancias.</p>';
+// ---------- estrategias con martillo
+async function martillo(key){
+  const cfg=STR[key],s=STATS[key],wb={};for(const tf of cfg.walls)wb[tf]=(await velas(cfg.sym,tf,150)).slice(-170);
+  const b=wb[cfg.tf],r=engine(b,wb,cfg);DEC=decimales(r.p);let head,body='';
+  if(r.state==='entrar'){const side=r.plan.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>La vela de confirmación (${r.signal.vela}) acaba de cerrar en un ${r.signal.z.kind}.</p>`;body=`<b>Entrada ahora, al precio actual</b><br>${levels(r.plan)}`}
+  else if(r.state==='en curso'){const side=r.plan.d>0?'COMPRA':'VENTA';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side.toLowerCase()} que ya empezó el ${hora(r.when)}${r.st.k?' y ya tocó TP'+r.st.k:''}. Entrar tarde cambia el riesgo. Para ver otras zonas o temporalidades, elija «Análisis libre».</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(r.plan)}`}
+  else{head=`<div class="v ESPERAR">ESPERAR</div>`+(r.plan?`<p>${r.plan.zone.touch<0?'Espera a que el precio llegue a la zona y deje un martillo'+(r.plan.d<0?' invertido':'')+'. Sin vela de confirmación no hay entrada.':'El precio ya está en la zona. Falta la vela de confirmación.'}</p>`:'<p>No hay una zona sin tocar para esperar.</p>');
+    if(r.plan)body=`<b>Posible ${r.plan.d>0?'compra':'venta'} en ${r.plan.zone.kind}</b><br><small>Zona: ${f(r.plan.zone.lo)} a ${f(r.plan.zone.hi)}. Niveles aproximados: se fijan cuando cierre la vela.</small><br>${levels(r.plan)}`}
+  const info=`<span class="tag">Estrategia en prueba</span><p>${s.regla}</p><b>Resultados simulados desde ${s.desde}</b><br>${s.n} operaciones · ${s.gana} % terminaron en ganancia<br>Ganancia media: ${s.cien} $ por cada 100 $ arriesgados<br>En el tramo más reciente: ${s.rec} $<br>${s.tp?'Llegaron a TP1 · TP2 · TP3: '+s.tp+' %<br>':''}Peor racha: ${s.racha} pérdidas seguidas${AVISO}`;
+  pinta(head,body,info,r,b,[],cfg.tf);
+}
+// ---------- estrategias de los bots
+const utcSrv=t=>{const d=new Date(t*1000),y=d.getUTCFullYear(),dom=m=>{const x=new Date(Date.UTC(y,m,31));return Date.UTC(y,m,31-x.getUTCDay(),1)/1000};return t>=dom(2)&&t<dom(9)?10800:7200};
+function falta(k,u,I){const i=u.length-1,x=u[i],c=x.c,si=v=>v?'✅':'⬜';
+  if(k==='kz'){const d=c>I.ma[i]?1:-1,r=I.rsi[i],hueco=d>0?x.l-u[i-2].h:u[i-2].l-x.h;
+    return `<b>Qué falta para una ${d>0?'compra':'venta'}</b><br>✅ Precio ${d>0?'sobre':'bajo'} la media de 200 (${f(I.ma[i])})<br>${si(d>0?r>55:r<45)} RSI ${d>0?'sobre 55':'bajo 45'} (ahora ${r.toFixed(0)})<br>${si(hueco>0&&hueco>=.2*I.atr[i])} Hueco (FVG) ${d>0?'alcista':'bajista'} en las últimas 3 velas<br><small>Las tres deben cumplirse al cierre de la misma vela.</small>`}
+  const d=c>=I.ema[i]?1:-1;let m=0;for(let j=i-19;j<=i;j++)m+=u[j].c;m/=20;let v=0;for(let j=i-19;j<=i;j++)v+=(u[j].c-m)**2;const sd=Math.sqrt(v/20),banda=m-d*2.5*sd;
+  let nu=0,de=0;for(let j=i-2;j<=i;j++){let lo=1e18,hi=-1e18;for(let q=j-13;q<=j;q++){lo=Math.min(lo,u[q].l);hi=Math.max(hi,u[q].h)}nu+=u[j].c-lo;de+=hi-lo}const K=de?100*nu/de:50,h=Math.floor((x.t+(u[i].t-u[i-1].t))/3600)%24;
+  return `<b>Qué falta para una ${d>0?'compra':'venta'}</b><br>✅ Precio ${d>0?'sobre':'bajo'} la media exponencial de 200 (${f(I.ema[i])})<br>${si(d>0?x.l<=banda:x.h>=banda)} Tocar la banda ${d>0?'inferior':'superior'} (${f(banda)})<br>${si(d>0?K<20:K>80)} Estocástico ${d>0?'bajo 20':'sobre 80'} (ahora ${K.toFixed(0)})<br>${si(h>=2&&h<20)} Horario operativo`}
+async function bot(key){
+  const c=BOT[key],s=BSTATS[key],sec=SEC[c.tf],may=c.tf==='15m'?'1h':'4h';
+  const [real,mayor]=await Promise.all([velas(c.sym,c.tf,150),velas(c.sym,may,100)]);
+  const srv=b=>b.map(x=>({...x,t:x.t+utcSrv(x.t)}));
+  const u=unir(srv(real),srv(mayor),sec,SEC[may]);
+  if(u.b.length<300)throw new Error('no hay historial suficiente para calcular la media');
+  const R=run(c.k,u.b,sec,u.from+20),b=real,last=b[b.length-1],p=last.c,off=u.b.length-b.length;DEC=decimales(p);
+  const local=t=>t-utcSrv(t);let head,body='',plan=null;
+  const pos=R.pending||R.open;
+  if(pos)plan={d:pos.d,entry:pos.e,stop:pos.sl,risk:pos.risk,tp:pos.tp!=null?[pos.tp]:[]};
+  if(R.pending){const side=pos.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>La vela que acaba de cerrar cumple las reglas. El bot entra de una vez, al precio actual.</p>`;body=`<b>Entrada ahora</b><br>${levels(plan)}`}
+  else if(R.open){const side=pos.d>0?'compra':'venta';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side} que ya empezó el ${hora(local(pos.t))}. Entrar tarde cambia el riesgo. Para ver otras zonas o temporalidades, elija «Análisis libre».</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(plan)}${pos.sl!==pos.sl0?`<br><small>El stop ya se movió desde ${f(pos.sl0)}.</small>`:''}`}
+  else{head='<div class="v ESPERAR">ESPERAR</div><p>Todavía no hay señal.</p>';body=falta(c.k,u.b,R.I)}
+  const corte=a=>a.slice(off);let lines;
+  if(c.k==='kz')lines=[{a:corte(R.I.ma),c:'#5aa9ff'}];
+  else{const up=[],dn=[];u.b.forEach((x,i)=>{if(i<19){up.push(null);dn.push(null);return}let m=0;for(let j=i-19;j<=i;j++)m+=u.b[j].c;m/=20;let v=0;for(let j=i-19;j<=i;j++)v+=(u.b[j].c-m)**2;const sd=Math.sqrt(v/20);up.push(m+2.5*sd);dn.push(m-2.5*sd)});lines=[{a:corte(R.I.ema),c:'#5aa9ff'},{a:corte(up),c:'#777'},{a:corte(dn),c:'#777'}]}
+  const info=`<span class="tag">Estrategia en prueba</span><p><b>${c.name}</b><br>${REGLA[c.k]}</p><p><small>${c.nota}</small></p><b>Simulación de estas reglas desde ${s.desde}</b><br>${s.n} operaciones · ${s.gana} % terminaron en ganancia<br>Ganancia media: ${s.cien} $ por cada 100 $ arriesgados<br>Últimos 12 meses: ${s.rec} $<br>Peor racha: ${s.racha} pérdidas seguidas${AVISO}<small>Se escogieron las que salieron bien entre muchas combinaciones probadas, así que parte del resultado puede ser suerte.</small>`;
+  pinta(head,body,info,{plan,wait:[],p},b,lines,c.tf);
+}
+// ---------- análisis libre
+async function libre(sym,tf){
+  const all={};for(const t of [...new Set([tf,'4h'])])all[t]=(await velas(sym,t,100)).slice(-170);
+  const b=all[tf],A=atrs(b),p=b[b.length-1].c,a=A[b.length-1],now=b[b.length-1].t+SEC[tf];DEC=decimales(p);
+  const sinTocar=zonesOf(b,tf).filter(z=>z.die>now&&!b.some(x=>x.t>=z.born&&(z.d>0?x.l<=z.hi:x.h>=z.lo)));
+  const cerca=d=>sinTocar.filter(z=>z.d===d&&(d>0?z.hi<p:z.lo>p)).sort((x,y)=>d>0?y.hi-x.hi:x.lo-y.lo)[0];
+  const walls=Object.entries(all).flatMap(([t,v])=>zonesOf(v,t));
+  const planes=[1,-1].map(d=>{const z=cerca(d);if(!z)return null;const e=d>0?z.hi:z.lo;return{...plan(walls,b,b.length,d,e,stopOf(z,d,d>0?z.lo:z.hi,a,{stop:'zona'}),{exit:'tercios'}),zone:z}}).filter(Boolean).sort((x,y)=>Math.abs(x.entry-p)-Math.abs(y.entry-p));
+  const head=`<div class="v ESPERAR">${planes.length?'ZONAS A VIGILAR':'SIN ZONAS'}</div><p>${planes.length?'Espere a que el precio llegue a la zona y confirme con un martillo o una vela envolvente.':'No hay zonas sin tocar cerca en esta temporalidad. Pruebe otra.'}</p>`;
+  const body=planes.map((q,i)=>`<b class="${q.d>0?'COMPRA':'VENTA'}">${i===0?'Más cercana: ':''}posible ${q.d>0?'compra':'venta'} en ${q.zone.kind}</b><br><small>Zona: ${f(q.zone.lo)} a ${f(q.zone.hi)}</small><br>${levels(q)}`).join('<hr>');
+  const info='<p class="warn">Esto es un análisis de niveles, no una estrategia probada: en las pruebas, entrar solo porque el precio tocó la zona no fue rentable. No es recomendación de inversión.</p>';
+  pinta(head,body,info,{plan:planes[0]||null,wait:planes.map(q=>q.zone),p},b,[],tf);
+}
+const pon=()=>{opciones($('s'),lista($('a').value));ver()};
+const ver=()=>$('tfbox').style.display=$('s').value==='libre'?'':'none';
+opciones($('a'),ACT);pon();$('a').onchange=pon;$('s').onchange=ver;
 $('go').onclick=async()=>{
-  const key=$('s').value,cfg=STR[key];$('out').textContent='Trayendo precios…';
-  try{
-    const wb={};for(const tf of cfg.walls)wb[tf]=await velas(cfg.sym,tf);
-    render(key,engine(wb[cfg.tf],wb,cfg),wb[cfg.tf]);
-  }catch(e){$('out').innerHTML='<div class="box warn">No se pudieron traer los precios: '+e.message.replace(/</g,'')+'</div>'}
+  const k=$('s').value;$('out').textContent='Trayendo precios…';$('go').disabled=true;
+  try{if(k==='libre')await libre($('a').value,$('tf').value);else if(BOT[k])await bot(k);else await martillo(k)}
+  catch(e){$('out').innerHTML='<div class="box warn">No se pudieron traer los precios: '+e.message.replace(/</g,'')+'</div>'}
+  $('go').disabled=false;
 };
 </script></body></html>
