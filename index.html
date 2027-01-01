@@ -1,51 +1,107 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Orbix · análisis de trading para principiantes</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orbix · agente de trading para principiantes</title>
+<meta name="claude:search" content="Orbix: página web de un agente de análisis de trading en español para principiantes. Muestra qué estrategias tienen entrada, guarda cada señal antes del resultado, calcula cuánto arriesgar, analiza gráficos y ofrece agentes, bots y planes. Fondo verde oscuro con un diagrama de módulos en órbita."><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Sora:wght@600;700;800&display=swap">
 <style>
-body{margin:0;background:#0b0f0d;color:#e8f0ea;font:16px/1.5 system-ui,sans-serif}
-main{max-width:560px;margin:0 auto;padding:20px}
-h1{font-size:22px}select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #2c3a31;background:#141b17;color:#e8f0ea;margin:0 6px 8px 0}
-button{background:#1fbf6a;color:#04130a;font-weight:700;cursor:pointer}
-.box{background:#141b17;border:1px solid #2c3a31;border-radius:12px;padding:14px;margin:12px 0}
-.v{font-size:30px;font-weight:800;text-align:center}.COMPRAR{color:#1fbf6a}.VENDER{color:#ff6b6b}.ESPERAR{color:#f2c14e}
-.warn{color:#f2c14e}small{color:#93a69a}
-.COMPRA{color:#1fbf6a}.VENTA{color:#ff6b6b}.tag{display:inline-block;border:1px solid #f2c14e;color:#f2c14e;border-radius:20px;padding:0 10px;font-size:13px}
-#s{max-width:100%}html{scroll-behavior:smooth}.hero{text-align:center;padding:18px 14px;border:1px solid #2c3a31;border-radius:18px;background:linear-gradient(160deg,#12261b,#0f1512)}.hero h1{font-size:30px;line-height:1.15;margin:10px 0}.hero em{color:#1fbf6a;font-style:normal}.hero svg{width:100%;height:auto}.marca{font-size:12px;letter-spacing:.08em;color:#93a69a}.cta{display:flex;gap:8px;margin:12px 0}a.btn{display:block;flex:1;text-align:center;text-decoration:none;background:#1fbf6a;color:#04130a;font-weight:700;padding:12px;border-radius:10px;border:1px solid #1fbf6a}a.btn.alt{background:transparent;color:#e8f0ea}.pasos{display:flex;gap:8px;margin:14px 0}.pasos div{flex:1;background:#141b17;border-radius:12px;padding:10px;font-size:13px;text-align:center}.pasos b{display:block;color:#1fbf6a;font-size:20px}h2{font-size:21px;margin:26px 0 6px}h3{margin:0 0 4px}.precio{font-size:26px;font-weight:800;color:#1fbf6a}.precio small{font-size:14px;font-weight:400}ul,ol{padding-left:20px}.top{border:2px solid #1fbf6a}summary{cursor:pointer}input{box-sizing:border-box;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #2c3a31;background:#0b0f0d;color:#e8f0ea;margin:6px 0 8px}a.wa{color:#1fbf6a;display:inline-block;padding:4px 0}label{display:block;font-size:13px;color:#93a69a}textarea{box-sizing:border-box;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #2c3a31;background:#0b0f0d;color:#e8f0ea;margin:6px 0 8px}
-</style></head><body><main>
+:root{color-scheme:dark;--bg:#07130d;--p:#0f2018;--l:#234034;--ink:#eaf5ee;--s:#a3bbae;--v:#1fd17a;--r:#ff7a7a;--a:#f5c542;--t:#04160c}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1120px;margin:0 auto;padding:0 18px}section{padding:44px 0}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.12;margin:0 0 10px;text-wrap:balance}h1{font-size:clamp(32px,6.4vw,54px);font-weight:800}h2{font-size:clamp(25px,4vw,36px);font-weight:700}h3{font-size:19px}
+p{margin:0 0 12px;max-width:68ch}small{font-size:13.5px;color:var(--s)}ul,ol{padding-left:20px;margin:0 0 12px}a{color:var(--v)}
+button,select,input,textarea{font:inherit;font-size:16px;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--l);background:#0a1811;color:var(--ink);width:100%}
+button,.btn{width:auto;background:var(--v);border:1px solid var(--v);color:var(--t);font-weight:700;cursor:pointer;border-radius:10px;padding:11px 18px;text-decoration:none;display:inline-block;text-align:center}
+button.alt,.btn.alt{background:transparent;color:var(--ink);border-color:#4d7563}button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--s);margin:0 0 4px}.box{background:var(--p);border:1px solid var(--l);border-radius:14px;padding:16px;margin:12px 0}
+.COMPRA,.mas{color:var(--v)}.VENTA,.menos{color:var(--r)}.ESPERAR,.warn{color:var(--a)}.v{font:800 27px/1.2 Sora,sans-serif;text-align:center}
+.tag{display:inline-block;border:1px solid var(--a);color:var(--a);border-radius:20px;padding:0 10px;font-size:13px}summary{cursor:pointer}hr{border:0;border-top:1px solid var(--l);margin:14px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
 
-<div class="hero"><span class="marca">ORBIX · Community Traders</span>
-<h1>¿No sabe leer un gráfico?<br><em>Empiece aquí.</em></h1>
-<p>Elija un activo y Orbix le marca soportes, resistencias y posibles entradas con stop y objetivo. La IA se lo explica en español sencillo.</p>
-<svg viewBox="0 0 320 140" role="img" aria-label="Ejemplo ilustrativo de una entrada marcada en un gráfico"><path d="M14 22V66" stroke="#ff6b6b" stroke-width="2"/><rect x="7" y="28" width="14" height="30" rx="2" fill="#ff6b6b"/><path d="M38 44V84" stroke="#ff6b6b" stroke-width="2"/><rect x="31" y="52" width="14" height="26" rx="2" fill="#ff6b6b"/><path d="M62 60V100" stroke="#ff6b6b" stroke-width="2"/><rect x="55" y="70" width="14" height="24" rx="2" fill="#ff6b6b"/><path d="M86 72V112" stroke="#ff6b6b" stroke-width="2"/><rect x="79" y="80" width="14" height="24" rx="2" fill="#ff6b6b"/><path d="M110 82V118" stroke="#1fbf6a" stroke-width="2"/><rect x="103" y="88" width="14" height="22" rx="2" fill="#1fbf6a"/><path d="M134 58V96" stroke="#1fbf6a" stroke-width="2"/><rect x="127" y="64" width="14" height="26" rx="2" fill="#1fbf6a"/><path d="M158 40V74" stroke="#1fbf6a" stroke-width="2"/><rect x="151" y="46" width="14" height="20" rx="2" fill="#1fbf6a"/><path d="M182 24V56" stroke="#1fbf6a" stroke-width="2"/><rect x="175" y="30" width="14" height="18" rx="2" fill="#1fbf6a"/><path d="M8 90H312" stroke="#93a69a" stroke-dasharray="4 4"/><rect x="200" y="28" width="112" height="62" rx="6" fill="rgba(31,191,106,.16)"/><rect x="200" y="90" width="112" height="28" fill="rgba(255,107,107,.16)"/><g font-size="11" fill="#e8f0ea"><text x="208" y="44">Objetivo</text><text x="208" y="84">Entrada</text><text x="208" y="112">Stop</text></g></svg>
-<small>Ejemplo ilustrativo, no es una señal.</small>
-<div class="cta"><a class="btn" href="#herr">Analizar gratis</a><a class="btn alt" href="#planes">Ver planes</a></div>
-<small>Sin registro · En español · Para quien empieza desde cero</small></div>
-<div class="pasos"><div><b>1</b>Elija el activo</div><div><b>2</b>Toque Analizar</div><div><b>3</b>Pida a la IA que se lo explique</div></div>
-<h2 id="herr">Analice gratis</h2>
-<div class="box">
-<label for="a">Activo</label><select id="a"></select>
-<label for="s">Qué quiere ver</label><select id="s"></select>
-<div id="tfbox"><label for="tf">Temporalidad</label><select id="tf"><option value="15m">15 minutos</option><option value="1h" selected>1 hora</option><option value="4h">4 horas</option></select></div>
-<button id="go">Analizar</button>
-<p><small>Señales calculadas con reglas fijas. Contenido educativo, no es recomendación de inversión. Datos: biquote (indicativos, pueden diferir de su broker).</small></p></div>
-<div id="out"></div>
-<h2 id="planes">Planes</h2>
-<div class="box"><h3>Gratis</h3><div class="precio">0 USD</div>
-<ul><li>Análisis del gráfico por reglas</li><li>Estrategias en prueba (en cuenta demo o con historial)</li><li>3 análisis con IA al día</li></ul><a class="btn alt" href="#herr">Empezar gratis</a></div>
-<div class="box top"><h3>Plan Orbix</h3><div class="precio">desde 30 USD <small>al mes</small></div>
-<ul><li><b>Análisis con IA ilimitados</b> (una consulta cada 15 segundos)</li><li>Prueba de <b>su estrategia</b>, o de una creada con IA, con historial real</li><li>Optimización, si vale la pena</li><li>Hasta 3 pruebas al mes, una cada 10 días</li></ul><a class="btn" href="https://wa.me/573239254770?text=Hola%2C%20quiero%20el%20plan%20Orbix" target="_blank" rel="noopener">Quiero el plan Orbix</a></div>
-<div class="box"><h3>Bots y desarrollos a la medida</h3><p><small>Se cobran aparte del plan.</small></p>
-<ul><li><b>Bot:</b> desde 80 USD, según su complejidad</li><li><b>Script o indicador:</b> se cotiza</li><li><b>Agente de trading:</b> primero le hacemos una cotización</li></ul><a class="btn" href="https://wa.me/573239254770?text=Hola%2C%20quiero%20cotizar%20un%20bot%2C%20script%20o%20agente%20de%20Orbix" target="_blank" rel="noopener">Pedir cotización</a></div>
-<div class="box"><h3>Cómo pagar (Colombia)</h3>
-<ol><li>Escríbanos y confirme el servicio y el valor en pesos al cambio del día.</li><li>Pague con la llave Bre-B <b>@NEQUIHEN440</b><br><button type="button" onclick="navigator.clipboard.writeText('@NEQUIHEN440').then(()=>this.textContent='Copiada')">Copiar llave</button></li><li>Envíe el comprobante. La activación es manual y le damos su código.</li></ol>
-<p>¿Criptomonedas? Pregunte por WhatsApp.</p></div>
-<h2>Preguntas frecuentes</h2>
+<style>
+nav{position:sticky;top:0;z-index:5;background:#07130df2;border-bottom:1px solid var(--l)}nav .w{display:flex;gap:18px;align-items:center;height:54px;overflow-x:auto;scrollbar-width:none}nav b{font:800 20px Sora,sans-serif;flex:none}nav a{color:var(--ink);text-decoration:none;font-size:15px;flex:none;padding:10px 0}
+.hero{background:#0b3423;overflow:clip;position:relative}.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;padding-block:34px 40px}
+.hero p{font-size:18px;max-width:30em}.cta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.orb{position:relative;max-width:500px;margin:0 auto;width:100%;aspect-ratio:1}.orb svg{width:100%;height:100%;overflow:visible}.aro{fill:none;stroke:#2f6b4f;stroke-width:1.5}.gira{transform-origin:210px 210px;animation:g 26s linear infinite}.gira.b{animation-duration:40s;animation-direction:reverse}@keyframes g{to{transform:rotate(360deg)}}
+.mod{position:absolute;transform:translate(-50%,-50%);min-height:44px;padding:6px 12px;border-radius:24px;background:#0a2619;color:var(--ink);border:2px solid #3d7d60;font-size:15px;line-height:1.15;white-space:nowrap}.mod[aria-pressed=true]{background:var(--v);border-color:var(--v);color:var(--t)}
+.nuc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:36%;pointer-events:none}.nuc b{display:block;font:800 clamp(44px,9vw,68px)/1 Sora,sans-serif;color:var(--t)}.nuc span{color:var(--t);font-weight:700;font-size:14px;line-height:1.2;display:block}
+#mtxt{position:relative;min-height:76px;background:#0a2619;border-radius:12px;padding:12px 14px;margin:6px auto 0;max-width:500px;font-size:15.5px}
+@media(max-width:820px){.hero .w{grid-template-columns:minmax(0,1fr);padding-top:26px}.orb{max-width:400px}.mod{font-size:14px;padding:5px 10px}}
+</style>
+<nav><div class="w"><b>Orbix</b><a href="#agente">Agente</a><a href="#analizar">Analizar</a><a href="#memoria">Memoria</a><a href="#tienda">Agentes y bots</a><a href="#planes">Planes</a></div></nav>
+<header class="hero"><div class="w"><div>
+<h1>¿No sabe leer un gráfico? Empiece aquí.</h1>
+<p>El agente de Orbix revisa 8 activos con 17 estrategias en prueba. Le dice cuáles tienen entrada, cuáles no y por qué, en español sencillo.</p>
+<div class="cta"><a class="btn" href="#agente">Ver qué dice el agente</a><a class="btn alt" href="#analizar">Analizar un gráfico</a></div>
+<small style="color:#c4dccf">Gratis y sin registro. Contenido educativo: el trading puede hacerle perder dinero.</small></div>
+<div><div class="orb" id="orb"><svg viewBox="0 0 420 420" aria-hidden="true"><circle class="aro" cx="210" cy="210" r="118"/><circle class="aro" cx="210" cy="210" r="178"/><circle class="aro" cx="210" cy="210" r="250" opacity=".4"/><g class="gira"><circle cx="210" cy="92" r="6" fill="#1fd17a"/><circle cx="312" cy="269" r="4" fill="#f5c542"/></g><g class="gira b"><circle cx="210" cy="32" r="5" fill="#eaf5ee"/><circle cx="56" cy="299" r="6" fill="#1fd17a"/><circle cx="210" cy="460" r="4" fill="#f5c542"/></g><circle cx="210" cy="210" r="80" fill="#1fd17a"/></svg>
+<div class="nuc"><b id="nent">–</b><span id="nenttxt">entradas ahora</span></div></div>
+<p id="mtxt" aria-live="polite">Toque un módulo para ver qué hace.</p></div>
+</div></header>
+
+<style>
+.cta2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.fil{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}.fil button{background:transparent;color:var(--ink);border-color:var(--l);font-weight:600;padding:8px 14px}.fil button[aria-pressed=true]{background:var(--ink);color:var(--t);border-color:var(--ink)}
+.fila{border-top:1px solid var(--l)}.fila:last-child{border-bottom:1px solid var(--l)}.fila>summary{display:grid;grid-template-columns:minmax(0,1.5fr) 128px minmax(0,2fr) 64px;gap:14px;align-items:center;padding:13px 4px;list-style:none}.fila>summary::-webkit-details-marker{display:none}.fila>summary:hover{background:#0f2018}
+.fila b{font-weight:700}.fila .n small{display:block}.pil{font-weight:700;border-radius:8px;padding:4px 8px;text-align:center;font-size:14px;background:#1b3328;color:var(--ink)}.pil.COMPRA{background:var(--v);color:var(--t)}.pil.VENTA{background:var(--r);color:#2a0606}.pil.cur{background:#3a3212;color:var(--a)}
+.pts{display:flex;gap:5px;justify-content:flex-end}.pts i{width:11px;height:11px;border-radius:50%;border:2px solid #5d8774}.pts i.si{background:var(--v);border-color:var(--v)}.det{padding:2px 4px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px}.det ul{list-style:none;padding:0}.det li{padding:3px 0 3px 26px;position:relative}.det li::before{content:"";position:absolute;left:2px;top:9px;width:12px;height:12px;border-radius:50%;border:2px solid #5d8774}.det li.si::before{background:var(--v);border-color:var(--v)}
+.tam{background:#0a2619;border-radius:10px;padding:9px 12px;margin:8px 0}
+@media(max-width:700px){.cta2{grid-template-columns:repeat(2,minmax(0,1fr))}.cta2>:last-child{grid-column:1/-1}.fila>summary{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}.fila .pq{grid-column:1;font-size:15px}.pts{align-self:center}}
+</style>
+<section id="agente"><div class="w"><h2>Qué dice el agente ahora</h2><p id="estado"></p>
+<div class="box"><h3>Su cuenta</h3><div class="cta2"><div><label for="cap">Capital (USD)</label><input id="cap" type="number" inputmode="decimal" min="1" step="any"></div><div><label for="rie">Riesgo por operación</label><select id="rie"><option value="0.5">0.5 %</option><option value="1">1 %</option><option value="2">2 %</option></select></div><div><label>Puede perder por operación</label><div style="font:700 24px/44px Sora,sans-serif" id="perder"></div></div></div>
+<details style="margin-top:10px"><summary>Datos de mi bróker (spread y tamaño del lote)</summary><p style="margin-top:8px"><small>El spread está en cero porque cada bróker cobra distinto. Escriba el suyo, en precio, y los resultados lo descuentan. El tamaño del lote es el más común: confírmelo en su plataforma.</small></p><div id="brk"></div></details>
+<small>Estos datos se quedan en su teléfono o computador.</small></div>
+<div class="fil" id="fil" role="group" aria-label="Filtrar"></div><div id="lista"></div>
+<p style="margin-top:14px"><small>Los puntos muestran cuántas condiciones se cumplen. Esperar también es una decisión. Nada de esto es recomendación de inversión.</small></p></div></section>
+
+<section id="analizar" style="background:#0b1b13"><div class="w"><h2>Analice un gráfico</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;align-items:start"><div><div class="box">
+<label for="a">Activo</label><select id="a"></select><div style="height:10px"></div><label for="s">Qué quiere ver</label><select id="s"></select><div style="height:10px"></div>
+<div id="tfbox"><label for="tf">Temporalidad</label><select id="tf"><option value="15m">15 minutos</option><option value="1h" selected>1 hora</option><option value="4h">4 horas</option></select><div style="height:12px"></div></div>
+<button id="go">Analizar</button><p style="margin:12px 0 0"><small>Calculado con reglas fijas. Precios de biquote: son indicativos y pueden diferir de los de su bróker.</small></p></div>
+<div class="box"><h3>Cuánto arriesgar</h3><label for="ca">Activo</label><select id="ca"></select><div class="cta2" style="margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr))"><div><label for="ce">Entrada</label><input id="ce" type="number" inputmode="decimal" step="any"></div><div style="grid-column:auto"><label for="cs">Stop</label><input id="cs" type="number" inputmode="decimal" step="any"></div></div><div class="tam" id="cr"></div><small>Viene con un ejemplo. Cambie la entrada y el stop por los suyos.</small></div></div>
+<div id="out"><div class="box"><h3>Así funciona</h3><ol><li>Elija el activo y la temporalidad.</li><li>Toque Analizar. Verá el gráfico con soportes, resistencias y zonas.</li><li>Pida a la IA que se lo explique con palabras sencillas.</li></ol></div></div></div></div></section>
+
+<style>
+.mem{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px;margin:16px 0}.mem b{display:block;font:800 clamp(30px,6vw,40px)/1.1 Sora,sans-serif}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;color:var(--s);font-weight:600;font-size:14px;padding:6px 10px 6px 0;white-space:nowrap}td{padding:9px 10px 9px 0;border-top:1px solid var(--l);vertical-align:top}td.num{white-space:nowrap;font-weight:700}
+.ev{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 74px;gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--l)}.ev .bar{height:16px;border-radius:5px;background:#14291f;position:relative;overflow:hidden}.ev .bar i{position:absolute;inset:0 auto 0 0;background:var(--v)}.ev .bar i.neg{background:var(--r)}.ev .num{text-align:right;font:700 17px Sora,sans-serif}.ev small{grid-column:1/-1}
+@media(max-width:600px){.ev{grid-template-columns:minmax(0,1fr) 74px}.ev .bar{grid-column:1/-1;grid-row:2}}
+</style>
+<section id="memoria"><div class="w"><h2>La memoria del agente</h2><p>Cada señal se guarda antes de saber cómo termina. Después se anota si ganó o perdió, y queda contada aunque haya perdido. Así se ve si el agente acierta de verdad.</p>
+<div class="mem" id="mem"></div><div class="fil" id="mfil" role="group" aria-label="Qué operaciones ver"></div><p id="mexp"></p><div class="scroll" id="mtab"></div><p style="margin-top:12px"><button class="alt" id="csv">Copiar el historial</button> <span id="csvok" role="status"></span></p>
+<h2 style="margin-top:44px">Qué respaldo tiene cada estrategia</h2><p>Ganancia media por cada 100 $ arriesgados en simulaciones con historial. <span id="evsp"></span></p><div id="evi"></div>
+<p style="margin-top:14px"><small>Son simulaciones, no resultados reales, y se escogieron las que salieron bien entre muchas combinaciones: parte puede ser suerte. Pérdidas y ganancias pasadas no aseguran las futuras.</small></p></div></section>
+
+<style>
+#tienda{background:var(--v);color:var(--t)}#tienda .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px;margin-top:20px}#tienda p{font-weight:600}@media(min-width:1000px){#tienda .in{grid-template-columns:repeat(3,minmax(0,1fr))}#tienda .in>:nth-child(-n+2){grid-row:span 2}#muestra{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}#muestra>h3,#muestra>p,#muestra>details,#muestra>button{grid-column:1/-1}#muestra>button{justify-self:start}}
+.ficha{background:var(--bg);color:var(--ink);border-radius:16px;padding:20px;display:flex;flex-direction:column}.ficha p{font-weight:400!important}.ficha .pre{font:800 30px/1.1 Sora,sans-serif;color:var(--v);margin:2px 0 12px}.ficha .pre small{font:600 14px Figtree,sans-serif}.ficha h4{margin:6px 0 4px;font-size:15px;color:var(--s)}.ficha .btn,.ficha button{margin-top:auto;align-self:flex-start}
+pre{white-space:pre-wrap;background:#0a1811;border:1px solid var(--l);border-radius:10px;padding:14px;font:14.5px/1.5 Figtree,sans-serif;overflow-wrap:anywhere}
+.top{border:2px solid var(--v)}.precio{font:800 30px/1.2 Sora,sans-serif;color:var(--v);margin-bottom:10px}.precio small{font:600 14px Figtree,sans-serif}.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}.dos .box{margin:0}a.wa{display:inline-block;padding:9px 0}
+</style>
+<section id="tienda"><div class="w"><h2>Agentes y bots para su trading</h2><p>Empiece con una guía, siga con agentes listos para copiar o pídanos uno hecho a su medida.</p><div class="in">
+<article class="ficha"><h3>Guía: cree su propia mesa de agentes</h3><div class="pre">17 USD</div><p>Paso a paso para crear en su computador, con Claude Code, un equipo donde cada agente tiene un solo trabajo.</p><h4>Qué incluye</h4><ul><li>Guía ilustrada en PDF y mensajes para copiar en orden</li><li>24 mensajes extra para revisar y aprender</li><li>Ficha para escribir su estrategia y bitácora en Excel</li><li>Plan de práctica de 90 días y señales de estafa</li></ul><h4>Qué necesita</h4><p>Windows 10 o más nuevo, MetaTrader 5 y un plan Claude Pro (se paga aparte). No necesita programar.</p><h4>Qué no es</h4><p>No es un robot listo, no da señales y no asegura ganancias.</p><a class="btn" href="https://wa.me/573239254770?text=Hola%2C%20quiero%20la%20gu%C3%ADa%20de%20la%20mesa%20de%20agentes" target="_blank" rel="noopener">Pedir la guía</a></article>
+<article class="ficha"><h3>Biblioteca de 12 agentes de trading</h3><div class="pre">En preparación</div><p>Instrucciones listas para pegar en ChatGPT, Claude o Gemini. Cada agente trae para quién es, qué hace, sus límites y una prueba para saber si responde bien.</p><h4>Los 12 agentes</h4><ul id="doce"></ul><p>Uno ya lo puede usar gratis, aquí abajo.</p><a class="btn alt" href="#muestra">Ver el agente gratis</a></article>
+<article class="ficha"><h3>Paquete: guía y biblioteca</h3><div class="pre">En preparación</div><p>Las dos juntas, a menor precio que por separado. Saldrá cuando esté lista la biblioteca.</p><h4>Cómo lo recibe</h4><p>Archivos para descargar, por el mismo medio por el que haga la compra.</p><a class="btn alt" href="#avisos">Avíseme cuando salga</a></article>
+<article class="ficha"><h3>Bot o agente a su medida</h3><div class="pre"><small>Bot</small> desde 80 USD</div><p>Convertimos su estrategia en un bot de MetaTrader, un indicador o un agente.</p><h4>Cómo trabajamos</h4><ol><li>Usted nos explica cuándo entra y cuándo sale.</li><li>La escribimos como reglas y usted las confirma.</li><li>La probamos con historial y le mostramos el resultado, sea bueno o malo.</li></ol><h4>Precio</h4><p>El bot depende de su complejidad. Scripts, indicadores y agentes se cotizan antes de empezar.</p><a class="btn" href="https://wa.me/573239254770?text=Hola%2C%20quiero%20cotizar%20un%20bot%2C%20script%20o%20agente%20de%20Orbix" target="_blank" rel="noopener">Pedir cotización</a></article>
+</div>
+<article class="ficha" id="muestra" style="margin-top:16px"><h3>Gratis: el guardián del riesgo</h3><p>Para quien abre operaciones sin calcular cuánto puede perder. Copie el texto, péguelo en ChatGPT, Claude o Gemini y mándele su primera operación.</p><details><summary>Ver las instrucciones completas</summary><pre id="ins"></pre></details><div><h4>Primer mensaje</h4><p>«Tengo 500 USD, arriesgo 1 %. Compra de oro: entrada 3580, stop 3570, objetivo 3600. Mi lote de oro es de 100 onzas.»</p></div><div><h4>Cómo saber si responde bien</h4><p>Debe decir que puede perder 5 USD, que eso da 0.005 lotes y que el mínimo de 0.01 arriesga 10 USD, el 2 %. Si le dice que entre sin avisarlo, no siguió las instrucciones.</p></div><button id="cop">Copiar el agente</button></article></div></section>
+
+<section id="planes"><div class="w"><h2>Planes</h2><div class="dos" style="margin-top:16px">
+<div class="box"><h3>Gratis</h3><div class="precio">0 USD</div><ul><li>Lo que dice el agente ahora, con el porqué</li><li>Análisis del gráfico por reglas</li><li>Cálculo de cuánto arriesgar</li><li>3 análisis con IA al día</li></ul><a class="btn alt" href="#agente">Empezar gratis</a></div>
+<div class="box top"><h3>Plan Orbix</h3><div class="precio">desde 30 USD <small>al mes</small></div><ul><li><b>Análisis con IA ilimitados</b> (una consulta cada 15 segundos)</li><li>Prueba de <b>su estrategia</b>, o de una creada con IA, con historial real</li><li>Optimización, si vale la pena</li><li>Hasta 3 pruebas al mes, una cada 10 días</li></ul><a class="btn" href="https://wa.me/573239254770?text=Hola%2C%20quiero%20el%20plan%20Orbix" target="_blank" rel="noopener">Quiero el plan Orbix</a></div>
+<div class="box"><h3>Cómo pagar (Colombia)</h3><ol><li>Escríbanos y confirme el servicio y el valor en pesos al cambio del día.</li><li>Pague con la llave Bre-B <b>@NEQUIHEN440</b><br><button type="button" class="alt" style="margin-top:6px" onclick="navigator.clipboard.writeText('@NEQUIHEN440').then(()=>this.textContent='Copiada',()=>this.textContent='Cópiela a mano')">Copiar llave</button></li><li>Envíe el comprobante. La activación es manual y le damos su código.</li></ol><p>¿Criptomonedas? Pregunte por WhatsApp.</p></div></div>
+
+<h2 style="margin-top:44px">Preguntas frecuentes</h2>
 <details class="box"><summary>No sé nada de trading, ¿me sirve?</summary><p>Sí, está pensado para empezar. Practique primero en una cuenta demo, sin dinero real.</p></details>
 <details class="box"><summary>¿Me garantizan ganancias?</summary><p>No. Nadie puede garantizarlas. En el trading puede perder su dinero.</p></details>
+<details class="box"><summary>¿Por qué el agente dice «esperar» tantas veces?</summary><p>Porque solo avisa cuando se cumplen todas las condiciones de una estrategia. Entrar antes cambia el riesgo.</p></details>
+<details class="box"><summary>¿El agente opera por mí?</summary><p>No. No se conecta a su bróker ni envía órdenes. Usted decide.</p></details>
 <details class="box"><summary>¿Cómo prueban mi estrategia?</summary><p>Usted nos explica cuándo entra y cuándo sale. La convertimos en reglas, usted las confirma, la probamos con historial y le entregamos el resultado, sea bueno o malo.</p></details>
-<div class="box"><b>Contacto</b><br><a class="wa" href="https://wa.me/573239254770" target="_blank" rel="noopener">WhatsApp Colombia +57 323 925 4770</a><br><a class="wa" href="https://wa.me/16506397051" target="_blank" rel="noopener">WhatsApp EE. UU. +1 650 639 7051</a><br><a class="wa" href="mailto:jd28trader@gmail.com">jd28trader@gmail.com</a></div>
-<p><small>Orbix es de Community Traders. El trading tiene riesgo de perder dinero; ningún plan ni bot garantiza ganancias. Los resultados pasados no aseguran resultados futuros.</small></p>
-</main>
+<div class="dos" style="margin-top:24px"><form class="box" id="avisos"><h3>Reciba novedades de Orbix</h3><p>Le escribimos cuando salgan la biblioteca y los avisos de entradas.</p><label for="correo">Su correo</label><input id="correo" type="email" autocomplete="email" required maxlength="120"><label style="display:flex;gap:10px;margin:12px 0;color:var(--ink)"><input id="acepta" type="checkbox" required style="width:22px;min-height:22px;flex:none">Acepto que Community Traders guarde mi correo solo para estas novedades. Puedo pedir que lo borren cuando quiera.</label><button>Avíseme</button><p id="avok" role="status" style="margin:10px 0 0"></p></form>
+<div class="box"><h3>Contacto</h3><a class="wa" href="https://wa.me/573239254770" target="_blank" rel="noopener">WhatsApp Colombia +57 323 925 4770</a><br><a class="wa" href="https://wa.me/16506397051" target="_blank" rel="noopener">WhatsApp EE. UU. +1 650 639 7051</a><br><a class="wa" href="mailto:jd28trader@gmail.com">jd28trader@gmail.com</a></div></div>
+<p style="margin-top:26px"><small>Orbix es de Community Traders. El trading tiene riesgo de perder dinero; ningún plan, agente ni bot garantiza ganancias. Los resultados pasados no aseguran resultados futuros.</small></p></div></section>
 <script>
+const BORRADOR=false,API='https://orbix-agente.fotosolar.workers.dev';
 const SEC={'15m':900,'1h':3600,'4h':14400};
 const STR={
  oro1:{sym:'XAUUSD',tf:'1h',conf:'martillo',stop:'mecha',walls:['1h','4h'],exit:'tercios',name:'Oro 1h · martillo'},
@@ -99,23 +155,22 @@ const newState=(p,from)=>({stop:p.stop,left:1,R:0,k:0,from,done:false});
 function engine(b,wallBars,cfg){
   const A=atrs(b),zs=zonesOf(b,cfg.tf),walls=cfg.walls.flatMap(tf=>zonesOf(wallBars[tf],tf));
   const{signals,live}=scan(b,A,zs,cfg),last=b[b.length-1],p=last.c,a=A[b.length-1];
-  let busy=-1,open=null;
+  let busy=-1,open=null;const T=[];
   for(const s of signals){if(s.i<=busy||(open&&!open.st.done))continue;
-    if(s.i>=b.length){const fill=p;if(!(s.d*(fill-s.stop)>0))continue;return{state:'entrar',p,plan:plan(walls,b,b.length,s.d,fill,s.stop,cfg),signal:s}}
+    if(s.i>=b.length){const fill=p;if(!(s.d*(fill-s.stop)>0))continue;return{T,state:'entrar',p,plan:plan(walls,b,b.length,s.d,fill,s.stop,cfg),signal:s}}
     const fill=b[s.i].o;if(!(s.d*(fill-s.stop)>0))continue;
     const pl=plan(walls,b,s.i,s.d,fill,s.stop,cfg),st=newState(pl,s.i);
     for(let j=s.i;j<b.length&&!st.done;j++)follow(b,pl,st,j);
-    if(st.done){busy=st.done&&s.i;for(let j=s.i,q=newState(pl,s.i);j<b.length;j++){follow(b,pl,q,j);if(q.done){busy=j;break}}}
+    if(st.done){busy=st.done&&s.i;for(let j=s.i,q=newState(pl,s.i);j<b.length;j++){follow(b,pl,q,j);if(q.done){busy=j;T.push({t:b[s.i].t,d:s.d,e:fill,sl:pl.stop,risk:pl.risk,R:q.R,xt:b[j].t});break}}}
     else open={st,plan:pl,signal:s,when:b[s.i].t}}
-  if(open)return{state:'en curso',p,plan:open.plan,st:open.st,signal:open.signal,when:open.when};
+  if(open)return{T,state:'en curso',p,plan:open.plan,st:open.st,signal:open.signal,when:open.when};
   // zonas en espera: la mas cercana de cada lado (o ya tocada, esperando la vela)
   const wait=[1,-1].map(d=>live.filter(z=>z.d===d&&(d>0?p>=z.lo-0.25*a:p<=z.hi+0.25*a)).sort((x,y)=>(x.touch<0)-(y.touch<0)||Math.abs((d>0?x.hi:x.lo)-p)-Math.abs((d>0?y.hi:y.lo)-p))[0]).filter(Boolean)
     .sort((x,y)=>Math.abs((x.d>0?x.hi:x.lo)-p)-Math.abs((y.d>0?y.hi:y.lo)-p));
   let guide=null;const z=wait[0];
   if(z){const d=z.d,edge=d>0?z.hi:z.lo,entry=z.touch<0?edge:p,ext=z.touch<0?(d>0?z.lo:z.hi):z.ext,stop=stopOf(z,d,ext,a,cfg);
     if(d*(entry-stop)>0)guide={...plan(walls,b,b.length,d,entry,stop,cfg),zone:z}}
-  return{state:'esperar',p,wait,plan:guide,atr:a}}
-
+  return{T,state:'esperar',p,wait,plan:guide,atr:a}}
 const STATS={
  oro1:{n:380,desde:'junio 2024',gana:36,cien:27,rec:15,tp:'47 · 35 · 30',racha:10,regla:'El precio toca por primera vez un order block o FVG de 1h y aparece un martillo (compra) o martillo invertido (venta). Stop detrás de la mecha. Se cierra un tercio en cada TP; el stop no se mueve.'},
  btc1:{n:365,desde:'abril 2025',gana:38,cien:15,rec:19,tp:null,racha:11,regla:'El precio toca por primera vez un order block o FVG de 1h y aparece un martillo (compra) o martillo invertido (venta). Stop detrás de la zona. Un solo objetivo: el doble del riesgo (1:2).'}};
@@ -145,7 +200,7 @@ function run(name,b,sec,from){const I=ind(b),n=b.length,T=[];let open=null,pendi
    else if(open.tp!=null&&((d>0?x.h:x.l)-open.tp)*d>=0){ex=open.tp;R=(ex-open.e)*d/open.risk}
    else if(name==='kz'){const ns=(d>0?x.h:x.l)-d*1.5*open.a;if((ns-open.e)*d>0&&(ns-open.sl)*d>=.1*open.a){open.sl=ns;if((x.c-ns)*d<=0){ex=ns;R=(ex-open.e)*d/open.risk}}}
    else if(name==='trr'&&!open.be&&((d>0?x.h:x.l)-open.e)*d>=open.risk){open.be=true;open.sl=open.e;if((x.c-open.e)*d<=0){ex=open.e;R=0}}
-   if(ex!=null){T.push({t:open.t,d,R,xt:x.t,i:open.i,xi:i});open=null}}
+   if(ex!=null){T.push({t:open.t,d,R,xt:x.t,i:open.i,xi:i,e:open.e,sl:open.sl0,risk:open.risk});open=null}}
   // estructura de TRR (vela i cerrada)
   if(name==='trr'){const c=i-3;if(S.H[c])sh=b[c].h;if(S.L[c])sl=b[c].l;
    if(sh>0&&b[i].c>sh){if(dir!==1){dir=1;start=i}sh=0}else if(sl>0&&b[i].c<sl){if(dir!==-1){dir=-1;start=i}sl=0}
@@ -170,35 +225,7 @@ function run(name,b,sec,from){const I=ind(b),n=b.length,T=[];let open=null,pendi
  return{T,open,pending,I,extra}}
 // Une velas antiguas de una temporalidad mayor (repartidas) con las velas reales
 function unir(real,mayor,sec,secM){const k=secM/sec,pre=[];for(const x of mayor){if(x.t+secM>real[0].t)continue;for(let j=0;j<k;j++){const o=x.o+(x.c-x.o)*j/k,c=x.o+(x.c-x.o)*(j+1)/k;pre.push({t:x.t+j*sec,o,h:Math.max(o,c),l:Math.min(o,c),c})}}return{b:pre.concat(real),from:pre.length}}
-function draw(r,b,lines=[]){
-  const p=r.plan,zs=(r.signal?[r.signal.z]:r.wait).filter(Boolean);
-  const n=b.length,old=zs.length?zs.map(z=>{const i=b.findIndex(x=>x.t>=z.t);return i<0?n:i}):[n];
-  const first=Math.max(0,n-Math.min(160,Math.max(70,n-Math.min(...old)+5))),v=b.slice(first);
-  const cv=$('ch'),W=cv.clientWidth,H=360,dp=window.devicePixelRatio||1;cv.width=W*dp;cv.height=H*dp;
-  const g=cv.getContext('2d');g.scale(dp,dp);
-  const all=[...v.map(x=>x.h),...v.map(x=>x.l),...zs.flatMap(z=>[z.lo,z.hi]),...(p?[p.entry,p.stop,...p.tp]:[]),...lines.flatMap(l=>l.a.slice(first).filter(q=>q!=null))];
-  let hi=Math.max(...all),lo=Math.min(...all);const pad=(hi-lo)*.05||1;hi+=pad;lo-=pad;
-  const R=78,xe=W-R-30,w=xe/v.length,y=q=>(hi-q)/(hi-lo)*(H-20)+4,x=t=>{const i=v.findIndex(k=>k.t>=t);return (i<0?v.length:i)*w};
-  g.font='11px system-ui';
-  for(const z of zs){const c=z.d>0?'31,191,106':'255,107,107',x0=x(z.t);g.fillStyle=`rgba(${c},.22)`;g.strokeStyle=`rgb(${c})`;const h=Math.max(2,y(z.lo)-y(z.hi));g.fillRect(x0,y(z.hi),xe-x0,h);g.strokeRect(x0,y(z.hi),xe-x0,h)}
-  v.forEach((k,i)=>{const col=k.c>=k.o?'#1fbf6a':'#ff6b6b',cx=i*w+w/2;g.strokeStyle=g.fillStyle=col;g.beginPath();g.moveTo(cx,y(k.h));g.lineTo(cx,y(k.l));g.stroke();g.fillRect(i*w+w*.15,y(Math.max(k.o,k.c)),w*.7,Math.max(1,Math.abs(y(k.o)-y(k.c))))});
-  for(const z of zs){g.fillStyle=z.d>0?'#1fbf6a':'#ff6b6b';g.fillText(z.kind+(z.d>0?' compra':' venta'),Math.max(2,Math.min(x(z.t),xe-110)),y(z.hi)-3)}
-  for(const l of lines){g.strokeStyle=l.c;g.beginPath();let on=false;l.a.slice(first).forEach((q,i)=>{if(q==null)return;const cx=i*w+w/2;on?g.lineTo(cx,y(q)):g.moveTo(cx,y(q));on=true});g.stroke()}
-  g.setLineDash([3,3]);g.strokeStyle='#93a69a';g.beginPath();g.moveTo(0,y(r.p));g.lineTo(xe,y(r.p));g.stroke();g.setLineDash([]);
-  if(p){const x0=xe+5,bw=18,far=p.tp[p.tp.length-1];
-    const box=(a,z,c)=>{g.fillStyle=`rgba(${c},.55)`;g.fillRect(x0,Math.min(y(a),y(z)),bw,Math.abs(y(a)-y(z)))};
-    if(far!=null)box(p.entry,far,'31,191,106');box(p.entry,p.stop,'255,107,107');
-    g.setLineDash([5,3]);g.strokeStyle='#fff';g.beginPath();g.moveTo(zs[0]?x(zs[0].t):0,y(p.entry));g.lineTo(x0+bw,y(p.entry));g.stroke();g.setLineDash([]);
-    const used=[];const tags=[['E ',p.entry,'#ffffff'],['SL ',p.stop,'#ff6b6b'],...p.tp.map((t,i)=>[p.tp.length>1?'TP'+(i+1)+' ':'TP ',t,'#1fbf6a'])].map(a=>({txt:a[0]+f(a[1]),yy:y(a[1]),col:a[2]})).sort((a,z)=>a.yy-z.yy);
-    let prev=-99;for(const t of tags){t.yy=Math.max(t.yy,prev+14);prev=t.yy}
-    for(const t of tags){g.fillStyle=t.col;g.fillRect(x0+bw+2,t.yy-7,W-x0-bw-2,13);g.fillStyle='#04130a';g.fillText(t.txt,x0+bw+4,t.yy+3.5)}
-  }else{g.fillStyle='#e8f0ea';g.fillText(f(r.p),W-R+4,y(r.p)+4)}
-  g.fillStyle='#93a69a';g.fillText(hora(v[0].t),2,H-3);const e=hora(v[v.length-1].t);g.fillText(e,xe-g.measureText(e).width,H-3);
-}
-const $=id=>document.getElementById(id);
-let DEC=2;const f=x=>x.toFixed(DEC);
 const decimales=p=>p>500?2:p>20?3:5;
-const hora=t=>new Date(t*1000).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const ACT=[['XAUUSD','Oro (XAUUSD)'],['BTCUSD','Bitcoin'],['USTEC','Nasdaq 100'],['US30','Dow Jones (US30)'],['EURUSD','EURUSD'],['GBPUSD','GBPUSD'],['USDJPY','USDJPY'],['ETHUSD','Ethereum'],['GBPJPY','GBPJPY (libra yen)']];
 const BSTATS={"kzo15": {"n": 1766, "desde": "junio 2024", "gana": 68, "cien": 5, "rec": 6, "racha": 5}, "kzo1h": {"n": 583, "desde": "septiembre 2023", "gana": 69, "cien": 10, "rec": 4, "racha": 4}, "sto15": {"n": 570, "desde": "junio 2024", "gana": 37, "cien": 10, "rec": 18, "racha": 10}, "kzb1h": {"n": 583, "desde": "octubre 2024", "gana": 71, "cien": 8, "rec": 8, "racha": 5}, "kzn1h": {"n": 590, "desde": "septiembre 2023", "gana": 67, "cien": 8, "rec": 5, "racha": 4}, "kzn15": {"n": 1555, "desde": "junio 2024", "gana": 67, "cien": 7, "rec": 7, "racha": 6}, "stn1h": {"n": 157, "desde": "septiembre 2023", "gana": 42, "cien": 26, "rec": 27, "racha": 11}, "kzd1h": {"n": 610, "desde": "septiembre 2023", "gana": 66, "cien": 6, "rec": 3, "racha": 7}};
 const REGLA={
@@ -213,66 +240,7 @@ const BOT={
  kzn15:{sym:'USTEC',tf:'15m',k:'kz',name:'Kill Zones FVG · Nasdaq 15m',nota:'Reglas de KZ_START (bot de oro) probadas aparte en Nasdaq.'},
  stn1h:{sym:'USTEC',tf:'1h',k:'stoch',name:'Bollinger + estocástico · Nasdaq 1h',nota:'Reglas de STOCH_BB (bot de oro) probadas aparte en Nasdaq. Son pocas operaciones: la cifra es menos segura.'},
  kzd1h:{sym:'US30',tf:'1h',k:'kz',name:'Kill Zones FVG · Dow 1h',nota:'Reglas de KZ_START (bot de oro) probadas aparte en Dow Jones.'}};
-const lista=sym=>[['libre','Análisis libre (tendencia, soportes y resistencias)'],...Object.entries(RUP).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(EMAX).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,'Cruce de EMAs 9/20/50 · 4h (en prueba)']),...Object.entries(BOT).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(STR).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)'])];
-const opciones=(el,l)=>el.innerHTML=l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
-function levels(p){return `Entrada: ${f(p.entry)}<br>Stop (SL): ${f(p.stop)}<br>`+(p.tp.length?p.tp.map((t,i)=>`${p.tp.length>1?'TP'+(i+1):'Objetivo (TP)'}: ${f(t)} <small>(1:${(Math.abs(t-p.entry)/p.risk).toFixed(1)})</small>`).join('<br>'):'Sin objetivo fijo: se sale cuando el precio toca el stop, que va siguiendo la ganancia.')}
-const VIVAS={};
-async function velas(sym,tf,min){
-  const res=await fetch(`https://biquote.io/api/${sym}/ohlc?interval=${tf}&limit=500`);
-  if(!res.ok)throw new Error('el servicio respondió '+res.status);
-  const todas=(await res.json()).bars.map(x=>({t:Date.parse(x.openTime)/1000,o:x.open,h:x.high,l:x.low,c:x.close,v:x.isOpen})).sort((a,z)=>a.t-z.t),b=todas.filter(x=>!x.v);
-  VIVAS[sym+tf]=todas.find(x=>x.v)||null;
-  if(b.length<min)throw new Error('llegaron solo '+b.length+' velas de '+tf);
-  return b;
-}
-const vieja=(b,tf)=>Date.now()/1000-(b[b.length-1].t+SEC[tf])>Math.max(3600,2*SEC[tf])?'<p class="warn">Atención: la última vela es antigua (mercado cerrado o datos detenidos). No sirve para entrar ahora.</p>':'';
-function pinta(head,body,info,r,b,lines,tf){
-  $('out').innerHTML=`<div class="box">${head}${vieja(b,tf)}</div>${body?`<div class="box">${body}</div>`:''}<div class="box"><canvas id="ch" style="width:100%;height:360px;display:block"></canvas><small>Precio: ${f(r.p)} · Última vela cerrada: ${hora(b[b.length-1].t)}</small></div>${info?`<div class="box">${info}</div>`:''}`;
-  draw(r,b,lines||[]);
-  cajaIA(b,tf,r);
-}
-const AVISO='<p class="warn">Las cifras NO incluyen spread ni comisiones: reste los de su broker. El margen de ganancia es pequeño y un spread alto puede dejarlo en pérdida. Son simulaciones con historial, no resultados reales, y no garantizan ganancias.</p>';
-// ---------- estrategias con martillo
-async function martillo(key){
-  const cfg=STR[key],s=STATS[key],wb={};for(const tf of cfg.walls)wb[tf]=(await velas(cfg.sym,tf,150)).slice(-170);
-  const b=wb[cfg.tf],r=engine(b,wb,cfg);DEC=decimales(r.p);let head,body='';
-  if(r.state==='entrar'){const side=r.plan.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>La vela de confirmación (${r.signal.vela}) acaba de cerrar en un ${r.signal.z.kind}.</p>`;body=`<b>Entrada ahora, al precio actual</b><br>${levels(r.plan)}`}
-  else if(r.state==='en curso'){const side=r.plan.d>0?'COMPRA':'VENTA';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side.toLowerCase()} que ya empezó el ${hora(r.when)}${r.st.k?' y ya tocó TP'+r.st.k:''}. Entrar tarde cambia el riesgo. Para ver otras zonas o temporalidades, elija «Análisis libre».</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(r.plan)}`}
-  else{head=`<div class="v ESPERAR">ESPERAR</div>`+(r.plan?`<p>${r.plan.zone.touch<0?'Espera a que el precio llegue a la zona y deje un martillo'+(r.plan.d<0?' invertido':'')+'. Sin vela de confirmación no hay entrada.':'El precio ya está en la zona. Falta la vela de confirmación.'}</p>`:'<p>No hay una zona sin tocar para esperar.</p>');
-    const T=toque(cfg.sym,cfg.tf,b),zn=r.plan&&r.plan.zone;if(zn&&zn.touch<0&&(zn.d>0?T.lo<=zn.hi:T.hi>=zn.lo))head=`<div class="v ESPERAR">ESPERAR</div><p class="warn">La vela actual ya tocó la zona. No es una entrada pendiente: espere el cierre para ver si deja la vela de confirmación.</p>`;
-    if(r.plan)body=`<b>Posible ${r.plan.d>0?'compra':'venta'} en ${r.plan.zone.kind}</b><br><small>Zona: ${f(r.plan.zone.lo)} a ${f(r.plan.zone.hi)}. Niveles aproximados: se fijan cuando cierre la vela.</small><br>${levels(r.plan)}`}
-  const info=`<span class="tag">Estrategia en prueba</span><p>${s.regla}</p><b>Resultados simulados desde ${s.desde}</b><br>${s.n} operaciones · ${s.gana} % terminaron en ganancia<br>Ganancia media: ${s.cien} $ por cada 100 $ arriesgados<br>En el tramo más reciente: ${s.rec} $<br>${s.tp?'Llegaron a TP1 · TP2 · TP3: '+s.tp+' %<br>':''}Peor racha: ${s.racha} pérdidas seguidas${AVISO}`;
-  pinta(head,body,info,r,b,[],cfg.tf);
-}
-// ---------- estrategias de los bots
 const utcSrv=t=>{const d=new Date(t*1000),y=d.getUTCFullYear(),dom=m=>{const x=new Date(Date.UTC(y,m,31));return Date.UTC(y,m,31-x.getUTCDay(),1)/1000};return t>=dom(2)&&t<dom(9)?10800:7200};
-function falta(k,u,I){const i=u.length-1,x=u[i],c=x.c,si=v=>v?'✅':'⬜';
-  if(k==='kz'){const d=c>I.ma[i]?1:-1,r=I.rsi[i],hueco=d>0?x.l-u[i-2].h:u[i-2].l-x.h;
-    return `<b>Qué falta para una ${d>0?'compra':'venta'}</b><br>✅ Precio ${d>0?'sobre':'bajo'} la media de 200 (${f(I.ma[i])})<br>${si(d>0?r>55:r<45)} RSI ${d>0?'sobre 55':'bajo 45'} (ahora ${r.toFixed(0)})<br>${si(hueco>0&&hueco>=.2*I.atr[i])} Hueco (FVG) ${d>0?'alcista':'bajista'} en las últimas 3 velas<br><small>Las tres deben cumplirse al cierre de la misma vela.</small>`}
-  const d=c>=I.ema[i]?1:-1;let m=0;for(let j=i-19;j<=i;j++)m+=u[j].c;m/=20;let v=0;for(let j=i-19;j<=i;j++)v+=(u[j].c-m)**2;const sd=Math.sqrt(v/20),banda=m-d*2.5*sd;
-  let nu=0,de=0;for(let j=i-2;j<=i;j++){let lo=1e18,hi=-1e18;for(let q=j-13;q<=j;q++){lo=Math.min(lo,u[q].l);hi=Math.max(hi,u[q].h)}nu+=u[j].c-lo;de+=hi-lo}const K=de?100*nu/de:50,h=Math.floor((x.t+(u[i].t-u[i-1].t))/3600)%24;
-  return `<b>Qué falta para una ${d>0?'compra':'venta'}</b><br>✅ Precio ${d>0?'sobre':'bajo'} la media exponencial de 200 (${f(I.ema[i])})<br>${si(d>0?x.l<=banda:x.h>=banda)} Tocar la banda ${d>0?'inferior':'superior'} (${f(banda)})<br>${si(d>0?K<20:K>80)} Estocástico ${d>0?'bajo 20':'sobre 80'} (ahora ${K.toFixed(0)})<br>${si(h>=2&&h<20)} Horario operativo`}
-async function bot(key){
-  const c=BOT[key],s=BSTATS[key],sec=SEC[c.tf],may=c.tf==='15m'?'1h':'4h';
-  const [real,mayor]=await Promise.all([velas(c.sym,c.tf,150),velas(c.sym,may,100)]);
-  const srv=b=>b.map(x=>({...x,t:x.t+utcSrv(x.t)}));
-  const u=unir(srv(real),srv(mayor),sec,SEC[may]);
-  if(u.b.length<300)throw new Error('no hay historial suficiente para calcular la media');
-  const R=run(c.k,u.b,sec,u.from+20),b=real,last=b[b.length-1],p=last.c,off=u.b.length-b.length;DEC=decimales(p);
-  const local=t=>t-utcSrv(t);let head,body='',plan=null;
-  const pos=R.pending||R.open;
-  if(pos)plan={d:pos.d,entry:pos.e,stop:pos.sl,risk:pos.risk,tp:pos.tp!=null?[pos.tp]:[]};
-  if(R.pending){const side=pos.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>La vela que acaba de cerrar cumple las reglas. El bot entra de una vez, al precio actual.</p>`;body=`<b>Entrada ahora</b><br>${levels(plan)}`}
-  else if(R.open){const side=pos.d>0?'compra':'venta';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side} que ya empezó el ${hora(local(pos.t))}. Entrar tarde cambia el riesgo. Para ver otras zonas o temporalidades, elija «Análisis libre».</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(plan)}${pos.sl!==pos.sl0?`<br><small>El stop ya se movió desde ${f(pos.sl0)}.</small>`:''}`}
-  else{head='<div class="v ESPERAR">ESPERAR</div><p>Todavía no hay señal.</p>';body=falta(c.k,u.b,R.I)}
-  const corte=a=>a.slice(off);let lines;
-  if(c.k==='kz')lines=[{a:corte(R.I.ma),c:'#5aa9ff'}];
-  else{const up=[],dn=[];u.b.forEach((x,i)=>{if(i<19){up.push(null);dn.push(null);return}let m=0;for(let j=i-19;j<=i;j++)m+=u.b[j].c;m/=20;let v=0;for(let j=i-19;j<=i;j++)v+=(u.b[j].c-m)**2;const sd=Math.sqrt(v/20);up.push(m+2.5*sd);dn.push(m-2.5*sd)});lines=[{a:corte(R.I.ema),c:'#5aa9ff'},{a:corte(up),c:'#777'},{a:corte(dn),c:'#777'}]}
-  const info=`<span class="tag">Estrategia en prueba</span><p><b>${c.name}</b><br>${REGLA[c.k]}</p><p><small>${c.nota}</small></p><b>Simulación de estas reglas desde ${s.desde}</b><br>${s.n} operaciones · ${s.gana} % terminaron en ganancia<br>Ganancia media: ${s.cien} $ por cada 100 $ arriesgados<br>Últimos 12 meses: ${s.rec} $<br>Peor racha: ${s.racha} pérdidas seguidas${AVISO}<small>Se escogieron las que salieron bien entre muchas combinaciones probadas, así que parte del resultado puede ser suerte.</small>`;
-  pinta(head,body,info,{plan,wait:[],p},b,lines,c.tf);
-}
-// Lo que ya recorrió la vela actual (en formación) y la última cerrada
-function toque(sym,tf,b){const u=b[b.length-1],v=VIVAS[sym+tf];return{hi:Math.max(u.h,v?v.h:u.h),lo:Math.min(u.l,v?v.l:u.l),p:v?v.c:u.c,viva:v}}
 // Lectura del gráfico: tendencia, soportes, resistencias y planes. Solo usa velas cerradas.
 function lectura(b,T){const n=b.length,p=T?T.p:b[n-1].c;let s=0;for(let i=n-14;i<n;i++){const q=b[i-1].c;s+=Math.max(b[i].h,q)-Math.min(b[i].l,q)}const a=s/14;
  const H=[],L=[];for(let i=3;i<n-3;i++){let h=true,l=true;for(let j=1;j<=3;j++){if(!(b[i].h>b[i-j].h&&b[i].h>=b[i+j].h))h=false;if(!(b[i].l<b[i-j].l&&b[i].l<=b[i+j].l))l=false}if(h)H.push(b[i].h);if(l)L.push(b[i].l)}
@@ -306,6 +274,216 @@ const RUP={
   regla:'Ruptura de resistencia (compra) o de soporte (venta) en las horas de Asia, cuando el stop queda a más de 2 ATR. No tiene objetivo fijo: el stop sigue al precio a 2 ATR.',nota:'Todavía no probada en demo.'},
  rcalma:{sym:'US30',tf:'1h',calma:true,name:'Ruptura tras la calma · Dow 1h',n:201,desde:'agosto 2023',gana:51,cien:30,rec:3,racha:5,
   regla:'Ruptura a favor de la tendencia de 4 horas (media de 50), con poco movimiento reciente y stop a más de 2 ATR. No tiene objetivo fijo: el stop sigue al precio a 2 ATR.',nota:'Ojo: en los últimos 12 meses casi no ganó. Todavía no probada en demo.'}};
+const EMAX={
+ xeur:{sym:'EURUSD',n:54,gana:43,cien:27,rec:31,racha:4},
+ xgbp:{sym:'GBPUSD',n:55,gana:38,cien:12,rec:13,racha:5},
+ xjpy:{sym:'USDJPY',n:63,gana:38,cien:11,rec:41,racha:7},
+ xgj:{sym:'GBPJPY',n:60,gana:37,cien:10,rec:-5,racha:8}};
+const emaDe=(v,n)=>{const e=[v[0]];for(let i=1;i<v.length;i++)e[i]=e[i-1]+(v[i]-e[i-1])*2/(n+1);return e};
+function gatillo(b,i,d){const x=b[i],p=b[i-1],cuerpo=Math.abs(x.c-x.o),rango=x.h-x.l;
+ const env=(x.c-x.o)*d>0&&(p.c-p.o)*d<0&&(x.c-p.o)*d>=0&&(x.o-p.c)*d<=rango*.05;
+ const fav=d>0?Math.min(x.o,x.c)-x.l:x.h-Math.max(x.o,x.c),con=d>0?x.h-Math.max(x.o,x.c):Math.min(x.o,x.c)-x.l;
+ const mart=fav>=2*cuerpo&&con<=Math.max(cuerpo,rango*.15)&&rango>0;
+ return env?'vela envolvente':mart?(d>0?'martillo':'estrella fugaz'):null}
+function motorEma(b){const n=b.length,C=b.map(x=>x.c),e9=emaDe(C,9),e20=emaDe(C,20),e50=emaDe(C,50),a=emaDe(C,12),z=emaDe(C,26),macd=C.map((_,i)=>a[i]-z[i]),sig=emaDe(macd,9);
+ const sobre=(i,d)=>(e9[i]-e20[i])*d>0&&(e9[i]-e50[i])*d>0;const cr={1:0,'-1':0};let open=null,busy=-1,pend=null;const T=[];
+ for(let i=60;i<n;i++){
+  if(open&&i>open.i){const d=open.d,y=b[i];const st=((d>0?y.l:y.h)-open.stop)*d<=0;if(st||((d>0?y.h:y.l)-open.tp)*d>=0){const ex=st?((y.o-open.stop)*d<=0?y.o:open.stop):open.tp;T.push({t:open.t+14400,d,e:open.entry,sl:open.stop,risk:open.risk,R:(ex-open.entry)*d/open.risk,xt:y.t});open=null;busy=i}}
+  for(const d of [1,-1]){if(!sobre(i,d)){cr[d]=0;continue}if(!sobre(i-1,d))cr[d]=i;
+   if(i<40||open||!cr[d]||i-cr[d]>3||i<=busy||(macd[i]-sig[i])*d<=0)continue;
+   const g=gatillo(b,i,d);if(!g)continue;
+   let at=0;for(let j=i-13;j<=i;j++)at+=Math.max(b[j].h,b[j-1].c)-Math.min(b[j].l,b[j-1].c);at/=14;
+   let ext=d>0?Infinity:-Infinity;for(let j=i-4;j<=i;j++)ext=d>0?Math.min(ext,b[j].l):Math.max(ext,b[j].h);
+   const e=b[i].c,stop=ext-d*.2*at,risk=(e-stop)*d;if(risk<=0)continue;
+   open={d,i,entry:e,stop,risk,tp:e+d*2*risk,g,t:b[i].t};cr[d]=0;if(i===n-1)pend=open}}
+ return{T,e9,e20,e50,macd,sig,cr,open,pend}}
+
+// ===== AGENTE ORBIX =====
+// Siete tareas: vigia (datos), impulso, niveles, riesgo, memoria, validacion y coordinador.
+// Usa las mismas reglas de la pagina (reglas.js). Todo por velas CERRADAS.
+const COMBOS=[...Object.entries(BOT).map(([k,c])=>({key:k,sym:c.sym,tf:c.tf,tipo:c.k,nombre:c.name})),
+ ...Object.entries(STR).map(([k,c])=>({key:k,sym:c.sym,tf:c.tf,tipo:'mart',nombre:c.name})),
+ ...Object.entries(RUP).map(([k,c])=>({key:k,sym:c.sym,tf:c.tf,tipo:'rup',nombre:c.name})),
+ ...Object.entries(EMAX).map(([k,c])=>({key:k,sym:c.sym,tf:'4h',tipo:'ema',nombre:'Cruce de EMAs · '+c.sym+' 4h'}))];
+// velas que necesita cada combinacion
+const pide=c=>c.tipo==='mart'?['1h','4h']:c.tipo==='ema'?['4h']:c.tipo==='rup'?(RUP[c.key].calma?['1h','4h']:[c.tf]):[c.tf,c.tf==='15m'?'1h':'4h'];
+const GRUPOS=[['kzo15','sto15'],['kzo1h','oro1'],['rimp'],['kzn15','rasia'],['kzn1h','stn1h'],['kzb1h','btc1'],['kzd1h','rcalma'],['xeur','xgbp'],['xjpy','xgj']];
+const MAX_TARDE=1200; // una senal solo se guarda si se ve antes de 20 minutos del cierre de su vela
+const cerrado=(b,tf,ahora)=>ahora-(b[b.length-1].t+SEC[tf])>Math.max(3600,2*SEC[tf]);
+const fmt=(p,x)=>x.toFixed(decimales(p));
+
+function rupturas(key,b,h){
+  const c=RUP[key],sec=SEC[c.tf],I=ind(b),n=b.length,T=[];
+  const rsiOk=(d,i)=>(I.rsi[i]-50)*d>10;
+  const mayor=(d,i)=>{const v=h.filter(x=>x.t+14400<=b[i].t+sec);let e=v[0].c;for(const x of v)e+=(x.c-e)*2/51;return (v[v.length-1].c-e)*d>0};
+  const calma=i=>{let m=0,k=0;for(let j=Math.max(14,i-99);j<=i;j++){m+=I.atr[j];k++}return I.atr[i]<m/k*.8};
+  const asia=t=>new Date((t+utcSrv(t))*1000).getUTCHours()<9;
+  const senal=i=>{const y=b[i+1],x=b[i];
+    // descartes rapidos (mismas condiciones de abajo) para no leer el grafico completo si no hace falta
+    if(c.asia&&!asia(y.t)||c.tp&&Math.abs(I.rsi[i]-50)<=10||c.calma&&!calma(i))return null;
+    const L=lectura(b.slice(Math.max(0,i-169),i+1));
+    for(const q of [L.plan.sube,L.plan.baja]){if(!q)continue;const d=q.d,risk=(y.c-q.stop)*d;
+      if(!((y.c-q.entry)*d>0&&(x.c-q.entry)*d<=0)||risk<=0)continue;
+      if(c.tp&&!rsiOk(d,i))continue;
+      if(c.asia&&!(asia(y.t)&&risk>2*I.atr[i]))continue;
+      if(c.calma&&!(mayor(d,i)&&calma(i)&&risk>2*I.atr[i]))continue;
+      return{d,e:y.c,risk,sl:q.stop,sl0:q.stop,tp:c.tp?y.c+d*c.tp*risk:null,a:I.atr[i],t:y.t+sec,i:i+1}}
+    return null};
+  let open=null,pending=null;
+  const fin=(x,ex,y)=>{T.push({t:x.t,d:x.d,e:x.e,sl:x.sl0,risk:x.risk,R:(ex-x.e)*x.d/x.risk,xt:y.t});open=null};
+  for(let i=Math.min(110,n-40);i<n-1;i++){const y=b[i+1];
+    if(open&&i+1>open.i){const d=open.d;
+      if(((d>0?y.l:y.h)-open.sl)*d<=0)fin(open,(y.o-open.sl)*d<=0?y.o:open.sl,y);
+      else if(open.tp!=null&&((d>0?y.h:y.l)-open.tp)*d>=0)fin(open,open.tp,y);
+      else if(open.tp==null){const ns=(d>0?y.h:y.l)-d*2*open.a;if((ns-open.sl)*d>0){open.sl=ns;if((y.c-ns)*d<=0)fin(open,ns,y)}}}
+    if(!open){const s=senal(i);if(s){open=s;if(i+1===n-1)pending=s}}}
+  const L=lectura(b.slice(-170)),p=b[n-1].c,dd=q=>Math.abs(q.entry-p),q=[L.plan.sube,L.plan.baja].filter(Boolean).sort((x,y)=>dd(x)-dd(y))[0],cond=[];
+  if(q){cond.push({ok:false,t:`Que una vela cierre por ${q.d>0?'encima':'debajo'} de ${fmt(p,q.entry)}`});
+    if(c.tp)cond.push({ok:rsiOk(q.d,n-1),t:`Fuerza ${q.d>0?'compradora':'vendedora'} (RSI ${q.d>0?'sobre 60':'bajo 40'}, va en ${I.rsi[n-1].toFixed(0)})`});
+    if(c.asia)cond.push({ok:asia(b[n-1].t+sec),t:'Estar en horas de Asia'});
+    if(c.calma)cond.push({ok:calma(n-1),t:'Poco movimiento reciente'},{ok:mayor(q.d,n-1),t:`Tendencia de 4 horas ${q.d>0?'al alza':'a la baja'}`})}
+  return{T,open,pending,d:q?q.d:0,cond}}
+
+// Revisa una combinacion. V = {'15m':[...],'1h':[...],'4h':[...]} velas cerradas.
+function evaluar(c,V,ahora){
+  const b=c.tipo==='mart'?V[c.tf].slice(-170):V[c.tf],n=b.length,p=b[n-1].c,fin=b[n-1].t+SEC[c.tf],r={key:c.key,sym:c.sym,tf:c.tf,nombre:c.nombre,p,fin,cerrado:cerrado(b,c.tf,ahora),cond:[],T:[]};
+  let op=null,nueva=false;
+  if(c.tipo==='kz'||c.tipo==='stoch'){
+    const may=c.tf==='15m'?'1h':'4h',sec=SEC[c.tf],srv=v=>v.map(x=>({...x,t:x.t+utcSrv(x.t)})),loc=t=>t-utcSrv(t);
+    const u=unir(srv(b),srv(V[may]),sec,SEC[may]);if(u.b.length<300)throw new Error('falta historial');
+    const R=run(c.tipo,u.b,sec,u.from+20),I=R.I,i=u.b.length-1,x=u.b[i];r.T=R.T.map(o=>({...o,t:loc(o.t),xt:loc(o.xt)}));
+    const o=R.pending||R.open;if(o){nueva=!!R.pending;op={d:o.d,e:o.e,sl:o.sl,sl0:o.sl0,risk:o.risk,tp:o.tp!=null?[o.tp]:[],t:loc(o.t),a:o.a,sigue:c.tipo==='kz'?1.5:0,minGan:c.tipo==='kz'}}
+    if(c.tipo==='kz'){const d=x.c>I.ma[i]?1:-1,hueco=d>0?x.l-u.b[i-2].h:u.b[i-2].l-x.h;r.d=d;
+      r.cond=[{ok:true,t:`El precio va por ${d>0?'encima':'debajo'} de su promedio de 200 velas`},{ok:d>0?I.rsi[i]>55:I.rsi[i]<45,t:`Fuerza ${d>0?'compradora':'vendedora'} (RSI ${d>0?'sobre 55':'bajo 45'}, va en ${I.rsi[i].toFixed(0)})`},{ok:hueco>0&&hueco>=.2*I.atr[i],t:`Un hueco ${d>0?'alcista':'bajista'} (FVG) en las últimas 3 velas`}]}
+    else{const d=x.c>=I.ema[i]?1:-1;let m=0;for(let j=i-19;j<=i;j++)m+=u.b[j].c;m/=20;let v=0;for(let j=i-19;j<=i;j++)v+=(u.b[j].c-m)**2;const banda=m-d*2.5*Math.sqrt(v/20);
+      let nu=0,de=0;for(let j=i-2;j<=i;j++){let lo=1e18,hi=-1e18;for(let q=j-13;q<=j;q++){lo=Math.min(lo,u.b[q].l);hi=Math.max(hi,u.b[q].h)}nu+=u.b[j].c-lo;de+=hi-lo}const K=de?100*nu/de:50,h=Math.floor((x.t+sec)/3600)%24;r.d=d;
+      r.cond=[{ok:true,t:`El precio va por ${d>0?'encima':'debajo'} de su promedio largo`},{ok:d>0?x.l<=banda:x.h>=banda,t:`Que toque la banda ${d>0?'de abajo':'de arriba'} (${fmt(p,banda)})`},{ok:d>0?K<20:K>80,t:`Estocástico ${d>0?'bajo 20':'sobre 80'} (va en ${K.toFixed(0)})`},{ok:h>=2&&h<20,t:'Estar en horario de operación'}]}}
+  else if(c.tipo==='mart'){
+    const cfg=STR[c.key],wb={};for(const tf of cfg.walls)wb[tf]=V[tf].slice(-170);
+    const R=engine(b,wb,cfg);r.T=R.T;
+    if(R.state!=='esperar'){nueva=R.state==='entrar';const q=R.plan;op={d:q.d,e:q.entry,sl:R.st?R.st.stop:q.stop,sl0:q.stop,risk:q.risk,tp:q.tp,t:nueva?fin:R.when,sigue:0}}
+    else if(R.plan){const z=R.plan.zone,d=R.plan.d;r.d=d;r.cond=[{ok:z.touch>=0,t:`Que el precio llegue a la zona ${fmt(p,z.lo)} a ${fmt(p,z.hi)}`},{ok:false,t:`Que ahí salga un martillo${d<0?' invertido':''}`}]}
+    else r.cond=[{ok:false,t:'No hay una zona cercana sin tocar'}]}
+  else if(c.tipo==='rup'){
+    const R=rupturas(c.key,b,V['4h']),o=R.open;r.T=R.T;r.d=R.d;r.cond=R.cond;
+    if(o){nueva=!!R.pending;op={d:o.d,e:o.e,sl:o.sl,sl0:o.sl0,risk:o.risk,tp:o.tp!=null?[o.tp]:[],t:o.t,a:o.a,sigue:o.tp==null?2:0}}}
+  else{const R=motorEma(b),o=R.open,i=n-1;r.T=R.T;
+    if(o){nueva=!!R.pend;op={d:o.d,e:o.entry,sl:o.stop,sl0:o.stop,risk:o.risk,tp:[o.tp],t:o.t+14400,sigue:0}}
+    const d=R.cr[1]?1:R.cr[-1]?-1:(R.e9[i]>R.e20[i]?-1:1),cr=R.cr[d],vivo=!!cr&&i-cr<=3;r.d=d;
+    r.cond=[{ok:vivo,t:`Que el promedio rápido cruce ${d>0?'hacia arriba':'hacia abajo'} los otros dos`+(cr&&!vivo?' (ya cruzó y se pasó el plazo)':'')},{ok:(R.macd[i]-R.sig[i])*d>0,t:`MACD a favor de la ${d>0?'compra':'venta'}`},{ok:!!gatillo(b,i,d),t:`Una vela envolvente o ${d>0?'martillo':'estrella fugaz'}`}]}
+  const A=ind(b).atr[n-1],med=v=>v.length?[...v].sort((x,y)=>x-y)[v.length>>1]:2*A;
+  r.rt=c.tipo==='kz'?3*A:c.tipo==='stoch'?1.5*A:med(r.T.map(o=>o.risk));
+  if(op){r.op=op;r.d=op.d;r.estado=nueva?'entrada':'curso'}else r.estado='esperar';
+  if(r.cerrado&&r.estado==='entrada')r.estado='curso';
+  return r}
+
+// Memoria: la senal se guarda ANTES de conocer el resultado y luego se sigue vela a vela.
+const nuevaSenal=(r,ahora)=>({id:r.key+'|'+r.fin,key:r.key,sym:r.sym,tf:r.tf,d:r.op.d,t:r.fin,guardada:Math.round(ahora),e:r.op.e,sl0:r.op.sl,risk:r.op.risk,tp:r.op.tp,
+  v:{sl:r.op.sl,left:1,R:0,k:0,a:r.op.a||0,sigue:r.op.sigue||0,minGan:!!r.op.minGan,ult:r.fin-1},done:0,R:null,xt:null});
+function seguir(s,b){const v=s.v,d=s.d,partes=s.tp.length||1,fin=(ex,y)=>{v.R+=v.left*d*(ex-s.e)/s.risk;s.done=1;s.R=+v.R.toFixed(4);s.xt=y.t};
+  for(const y of b){if(y.t<s.t||y.t<=v.ult||s.done)continue;const primera=v.ult<s.t;v.ult=y.t;
+    if(((d>0?y.l:y.h)-v.sl)*d<=0){fin(!primera&&(y.o-v.sl)*d<=0?y.o:v.sl,y);continue}
+    while(v.k<s.tp.length&&((d>0?y.h:y.l)-s.tp[v.k])*d>=0){v.R+=d*(s.tp[v.k]-s.e)/s.risk/partes;v.left-=1/partes;v.k++}
+    if(v.left<1e-9){v.left=0;fin(s.e,y);continue}
+    if(v.sigue){const ns=(d>0?y.h:y.l)-d*v.sigue*v.a;if(v.minGan?(ns-s.e)*d>0&&(ns-v.sl)*d>=.1*v.a:(ns-v.sl)*d>0){v.sl=ns;if((y.c-ns)*d<=0)fin(ns,y)}}}
+  return s}
+
+// Validacion: resultados con el costo del broker de cada persona (spread en precio).
+function examen(ops,spread){const v=ops.map(o=>o.R-(spread||0)/o.risk),n=v.length;if(!n)return{n:0};
+  let g=0,l=0,c=0,pico=0,dd=0,ra=0,peor=0;for(const x of v){if(x>0){g+=x;ra=0}else{l-=x;ra++;peor=Math.max(peor,ra)}c+=x;pico=Math.max(pico,c);dd=Math.max(dd,pico-c)}
+  return{n,gana:100*v.filter(x=>x>0).length/n,media:c/n,total:c,factor:l?g/l:null,caida:dd,racha:peor}}
+// margen del porcentaje de acierto (Wilson 95 %)
+function margen(gana,n){const z=1.96,p=gana/100,k=z*z/n,c=(p+k/2)/(1+k),m=z*Math.sqrt(p*(1-p)/n+k/(4*n))/(1+k);return[Math.max(0,100*(c-m)),Math.min(100,100*(c+m))]}
+// de la respuesta de precios a velas
+const aVelas=j=>j.bars.map(x=>({t:Date.parse(x.openTime)/1000,o:x.open,h:x.high,l:x.low,c:x.close,v:!!x.isOpen})).sort((a,z)=>a.t-z.t);
+
+function draw(r,b,lines=[]){
+  const p=r.plan,zs=(r.signal?[r.signal.z]:r.wait).filter(Boolean);
+  const n=b.length,old=zs.length?zs.map(z=>{const i=b.findIndex(x=>x.t>=z.t);return i<0?n:i}):[n];
+  const first=Math.max(0,n-Math.min(160,Math.max(70,n-Math.min(...old)+5))),v=b.slice(first);
+  const cv=$('ch'),W=cv.clientWidth,H=360,dp=window.devicePixelRatio||1;cv.width=W*dp;cv.height=H*dp;
+  const g=cv.getContext('2d');g.scale(dp,dp);
+  const all=[...v.map(x=>x.h),...v.map(x=>x.l),...zs.flatMap(z=>[z.lo,z.hi]),...(p?[p.entry,p.stop,...p.tp]:[]),...lines.flatMap(l=>l.a.slice(first).filter(q=>q!=null))];
+  let hi=Math.max(...all),lo=Math.min(...all);const pad=(hi-lo)*.05||1;hi+=pad;lo-=pad;
+  const R=78,xe=W-R-30,w=xe/v.length,y=q=>(hi-q)/(hi-lo)*(H-20)+4,x=t=>{const i=v.findIndex(k=>k.t>=t);return (i<0?v.length:i)*w};
+  g.font='11px system-ui';
+  for(const z of zs){const c=z.d>0?'31,191,106':'255,107,107',x0=x(z.t);g.fillStyle=`rgba(${c},.22)`;g.strokeStyle=`rgb(${c})`;const h=Math.max(2,y(z.lo)-y(z.hi));g.fillRect(x0,y(z.hi),xe-x0,h);g.strokeRect(x0,y(z.hi),xe-x0,h)}
+  v.forEach((k,i)=>{const col=k.c>=k.o?'#1fbf6a':'#ff6b6b',cx=i*w+w/2;g.strokeStyle=g.fillStyle=col;g.beginPath();g.moveTo(cx,y(k.h));g.lineTo(cx,y(k.l));g.stroke();g.fillRect(i*w+w*.15,y(Math.max(k.o,k.c)),w*.7,Math.max(1,Math.abs(y(k.o)-y(k.c))))});
+  for(const z of zs){g.fillStyle=z.d>0?'#1fbf6a':'#ff6b6b';g.fillText(z.kind+(z.d>0?' compra':' venta'),Math.max(2,Math.min(x(z.t),xe-110)),y(z.hi)-3)}
+  for(const l of lines){g.strokeStyle=l.c;g.beginPath();let on=false;l.a.slice(first).forEach((q,i)=>{if(q==null)return;const cx=i*w+w/2;on?g.lineTo(cx,y(q)):g.moveTo(cx,y(q));on=true});g.stroke()}
+  g.setLineDash([3,3]);g.strokeStyle='#93a69a';g.beginPath();g.moveTo(0,y(r.p));g.lineTo(xe,y(r.p));g.stroke();g.setLineDash([]);
+  if(p){const x0=xe+5,bw=18,far=p.tp[p.tp.length-1];
+    const box=(a,z,c)=>{g.fillStyle=`rgba(${c},.55)`;g.fillRect(x0,Math.min(y(a),y(z)),bw,Math.abs(y(a)-y(z)))};
+    if(far!=null)box(p.entry,far,'31,191,106');box(p.entry,p.stop,'255,107,107');
+    g.setLineDash([5,3]);g.strokeStyle='#fff';g.beginPath();g.moveTo(zs[0]?x(zs[0].t):0,y(p.entry));g.lineTo(x0+bw,y(p.entry));g.stroke();g.setLineDash([]);
+    const used=[];const tags=[['E ',p.entry,'#ffffff'],['SL ',p.stop,'#ff6b6b'],...p.tp.map((t,i)=>[p.tp.length>1?'TP'+(i+1)+' ':'TP ',t,'#1fbf6a'])].map(a=>({txt:a[0]+f(a[1]),yy:y(a[1]),col:a[2]})).sort((a,z)=>a.yy-z.yy);
+    let prev=-99;for(const t of tags){t.yy=Math.max(t.yy,prev+14);prev=t.yy}
+    for(const t of tags){g.fillStyle=t.col;g.fillRect(x0+bw+2,t.yy-7,W-x0-bw-2,13);g.fillStyle='#04130a';g.fillText(t.txt,x0+bw+4,t.yy+3.5)}
+  }else{g.fillStyle='#e8f0ea';g.fillText(f(r.p),W-R+4,y(r.p)+4)}
+  g.fillStyle='#93a69a';g.fillText(hora(v[0].t),2,H-3);const e=hora(v[v.length-1].t);g.fillText(e,xe-g.measureText(e).width,H-3);
+}
+const $=id=>document.getElementById(id);
+let DEC=2;const f=x=>x.toFixed(DEC);
+const hora=t=>new Date(t*1000).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const lista=sym=>[['libre','Análisis libre (tendencia, soportes y resistencias)'],...Object.entries(RUP).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(EMAX).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,'Cruce de EMAs 9/20/50 · 4h (en prueba)']),...Object.entries(BOT).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)']),...Object.entries(STR).filter(([k,c])=>c.sym===sym).map(([k,c])=>[k,c.name+' (en prueba)'])];
+const opciones=(el,l)=>el.innerHTML=l.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+function levels(p,sinTam){return `Entrada: ${f(p.entry)}<br>Stop (SL): ${f(p.stop)}<br>`+(p.tp.length?p.tp.map((t,i)=>`${p.tp.length>1?'TP'+(i+1):'Objetivo (TP)'}: ${f(t)} <small>(1:${(Math.abs(t-p.entry)/p.risk).toFixed(1)})</small>`).join('<br>'):'Sin objetivo fijo: se sale cuando el precio toca el stop, que va siguiendo la ganancia.')+(sinTam?'':`<div class="tam">${tamano(SYM,p.risk)}</div>`)}
+const VIVAS={};
+async function velas(sym,tf,min){
+  if(BORRADOR){const q=D.velas[sym+'-'+tf].map(([t,o,h,l,c,v])=>({t,o,h,l,c,v:!!v})),b=q.filter(x=>!x.v);VIVAS[sym+tf]=q.find(x=>x.v)||null;if(b.length<min)throw new Error('llegaron solo '+b.length+' velas de '+tf);return b}
+  const res=await fetch(`https://biquote.io/api/${sym}/ohlc?interval=${tf}&limit=500`);
+  if(!res.ok)throw new Error('el servicio respondió '+res.status);
+  const todas=(await res.json()).bars.map(x=>({t:Date.parse(x.openTime)/1000,o:x.open,h:x.high,l:x.low,c:x.close,v:x.isOpen})).sort((a,z)=>a.t-z.t),b=todas.filter(x=>!x.v);
+  VIVAS[sym+tf]=todas.find(x=>x.v)||null;
+  if(b.length<min)throw new Error('llegaron solo '+b.length+' velas de '+tf);
+  return b;
+}
+const vieja=(b,tf)=>ahora()-(b[b.length-1].t+SEC[tf])>Math.max(3600,2*SEC[tf])?'<p class="warn">Atención: la última vela es antigua (mercado cerrado o datos detenidos). No sirve para entrar ahora.</p>':'';
+function pinta(head,body,info,r,b,lines,tf){
+  $('out').innerHTML=`<div class="box">${head}${vieja(b,tf)}</div>${body?`<div class="box">${body}</div>`:''}<div class="box"><canvas id="ch" style="width:100%;height:360px;display:block"></canvas><small>Precio: ${f(r.p)} · Última vela cerrada: ${hora(b[b.length-1].t)}</small></div>${info?`<div class="box">${info}</div>`:''}`;
+  draw(r,b,lines||[]);
+  cajaIA(b,tf,r);
+}
+const AVISO='<p class="warn">Las cifras NO incluyen spread ni comisiones: reste los de su broker. El margen de ganancia es pequeño y un spread alto puede dejarlo en pérdida. Son simulaciones con historial, no resultados reales, y no garantizan ganancias.</p>';
+// ---------- estrategias con martillo
+async function martillo(key){
+  const cfg=STR[key],s=STATS[key],wb={};for(const tf of cfg.walls)wb[tf]=(await velas(cfg.sym,tf,150)).slice(-170);
+  const b=wb[cfg.tf],r=engine(b,wb,cfg);DEC=decimales(r.p);let head,body='';
+  if(r.state==='entrar'){const side=r.plan.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>La vela de confirmación (${r.signal.vela}) acaba de cerrar en un ${r.signal.z.kind}.</p>`;body=`<b>Entrada ahora, al precio actual</b><br>${levels(r.plan)}`}
+  else if(r.state==='en curso'){const side=r.plan.d>0?'COMPRA':'VENTA';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side.toLowerCase()} que ya empezó el ${hora(r.when)}${r.st.k?' y ya tocó TP'+r.st.k:''}. Entrar tarde cambia el riesgo. Para ver otras zonas o temporalidades, elija «Análisis libre».</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(r.plan,1)}`}
+  else{head=`<div class="v ESPERAR">ESPERAR</div>`+(r.plan?`<p>${r.plan.zone.touch<0?'Espera a que el precio llegue a la zona y deje un martillo'+(r.plan.d<0?' invertido':'')+'. Sin vela de confirmación no hay entrada.':'El precio ya está en la zona. Falta la vela de confirmación.'}</p>`:'<p>No hay una zona sin tocar para esperar.</p>');
+    const T=toque(cfg.sym,cfg.tf,b),zn=r.plan&&r.plan.zone;if(zn&&zn.touch<0&&(zn.d>0?T.lo<=zn.hi:T.hi>=zn.lo))head=`<div class="v ESPERAR">ESPERAR</div><p class="warn">La vela actual ya tocó la zona. No es una entrada pendiente: espere el cierre para ver si deja la vela de confirmación.</p>`;
+    if(r.plan)body=`<b>Posible ${r.plan.d>0?'compra':'venta'} en ${r.plan.zone.kind}</b><br><small>Zona: ${f(r.plan.zone.lo)} a ${f(r.plan.zone.hi)}. Niveles aproximados: se fijan cuando cierre la vela.</small><br>${levels(r.plan)}`}
+  const info=`<span class="tag">Estrategia en prueba</span><p>${s.regla}</p><b>Resultados simulados desde ${s.desde}</b><br>${s.n} operaciones · ${s.gana} % terminaron en ganancia<br>Ganancia media: ${s.cien} $ por cada 100 $ arriesgados<br>En el tramo más reciente: ${s.rec} $<br>${s.tp?'Llegaron a TP1 · TP2 · TP3: '+s.tp+' %<br>':''}Peor racha: ${s.racha} pérdidas seguidas${AVISO}`;
+  pinta(head,body,info,r,b,[],cfg.tf);
+}
+function falta(k,u,I){const i=u.length-1,x=u[i],c=x.c,si=v=>v?'✅':'⬜';
+  if(k==='kz'){const d=c>I.ma[i]?1:-1,r=I.rsi[i],hueco=d>0?x.l-u[i-2].h:u[i-2].l-x.h;
+    return `<b>Qué falta para una ${d>0?'compra':'venta'}</b><br>✅ Precio ${d>0?'sobre':'bajo'} la media de 200 (${f(I.ma[i])})<br>${si(d>0?r>55:r<45)} RSI ${d>0?'sobre 55':'bajo 45'} (ahora ${r.toFixed(0)})<br>${si(hueco>0&&hueco>=.2*I.atr[i])} Hueco (FVG) ${d>0?'alcista':'bajista'} en las últimas 3 velas<br><small>Las tres deben cumplirse al cierre de la misma vela.</small>`}
+  const d=c>=I.ema[i]?1:-1;let m=0;for(let j=i-19;j<=i;j++)m+=u[j].c;m/=20;let v=0;for(let j=i-19;j<=i;j++)v+=(u[j].c-m)**2;const sd=Math.sqrt(v/20),banda=m-d*2.5*sd;
+  let nu=0,de=0;for(let j=i-2;j<=i;j++){let lo=1e18,hi=-1e18;for(let q=j-13;q<=j;q++){lo=Math.min(lo,u[q].l);hi=Math.max(hi,u[q].h)}nu+=u[j].c-lo;de+=hi-lo}const K=de?100*nu/de:50,h=Math.floor((x.t+(u[i].t-u[i-1].t))/3600)%24;
+  return `<b>Qué falta para una ${d>0?'compra':'venta'}</b><br>✅ Precio ${d>0?'sobre':'bajo'} la media exponencial de 200 (${f(I.ema[i])})<br>${si(d>0?x.l<=banda:x.h>=banda)} Tocar la banda ${d>0?'inferior':'superior'} (${f(banda)})<br>${si(d>0?K<20:K>80)} Estocástico ${d>0?'bajo 20':'sobre 80'} (ahora ${K.toFixed(0)})<br>${si(h>=2&&h<20)} Horario operativo`}
+async function bot(key){
+  const c=BOT[key],s=BSTATS[key],sec=SEC[c.tf],may=c.tf==='15m'?'1h':'4h';
+  const [real,mayor]=await Promise.all([velas(c.sym,c.tf,150),velas(c.sym,may,100)]);
+  const srv=b=>b.map(x=>({...x,t:x.t+utcSrv(x.t)}));
+  const u=unir(srv(real),srv(mayor),sec,SEC[may]);
+  if(u.b.length<300)throw new Error('no hay historial suficiente para calcular la media');
+  const R=run(c.k,u.b,sec,u.from+20),b=real,last=b[b.length-1],p=last.c,off=u.b.length-b.length;DEC=decimales(p);
+  const local=t=>t-utcSrv(t);let head,body='',plan=null;
+  const pos=R.pending||R.open;
+  if(pos)plan={d:pos.d,entry:pos.e,stop:pos.sl,risk:pos.risk,tp:pos.tp!=null?[pos.tp]:[]};
+  if(R.pending){const side=pos.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>La vela que acaba de cerrar cumple las reglas. El bot entra de una vez, al precio actual.</p>`;body=`<b>Entrada ahora</b><br>${levels(plan)}`}
+  else if(R.open){const side=pos.d>0?'compra':'venta';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side} que ya empezó el ${hora(local(pos.t))}. Entrar tarde cambia el riesgo. Para ver otras zonas o temporalidades, elija «Análisis libre».</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(plan,1)}${pos.sl!==pos.sl0?`<br><small>El stop ya se movió desde ${f(pos.sl0)}.</small>`:''}`}
+  else{head='<div class="v ESPERAR">ESPERAR</div><p>Todavía no hay señal.</p>';body=falta(c.k,u.b,R.I)}
+  const corte=a=>a.slice(off);let lines;
+  if(c.k==='kz')lines=[{a:corte(R.I.ma),c:'#5aa9ff'}];
+  else{const up=[],dn=[];u.b.forEach((x,i)=>{if(i<19){up.push(null);dn.push(null);return}let m=0;for(let j=i-19;j<=i;j++)m+=u.b[j].c;m/=20;let v=0;for(let j=i-19;j<=i;j++)v+=(u.b[j].c-m)**2;const sd=Math.sqrt(v/20);up.push(m+2.5*sd);dn.push(m-2.5*sd)});lines=[{a:corte(R.I.ema),c:'#5aa9ff'},{a:corte(up),c:'#777'},{a:corte(dn),c:'#777'}]}
+  const info=`<span class="tag">Estrategia en prueba</span><p><b>${c.name}</b><br>${REGLA[c.k]}</p><p><small>${c.nota}</small></p><b>Simulación de estas reglas desde ${s.desde}</b><br>${s.n} operaciones · ${s.gana} % terminaron en ganancia<br>Ganancia media: ${s.cien} $ por cada 100 $ arriesgados<br>Últimos 12 meses: ${s.rec} $<br>Peor racha: ${s.racha} pérdidas seguidas${AVISO}<small>Se escogieron las que salieron bien entre muchas combinaciones probadas, así que parte del resultado puede ser suerte.</small>`;
+  pinta(head,body,info,{plan,wait:[],p},b,lines,c.tf);
+}
+// Lo que ya recorrió la vela actual (en formación) y la última cerrada
+function toque(sym,tf,b){const u=b[b.length-1],v=VIVAS[sym+tf];return{hi:Math.max(u.h,v?v.h:u.h),lo:Math.min(u.l,v?v.l:u.l),p:v?v.c:u.c,viva:v}}
 async function ruptura(key){
   const c=RUP[key],sec=SEC[c.tf],b=await velas(c.sym,c.tf,130),h=c.calma?await velas(c.sym,'4h',60):null,I=ind(b),n=b.length,p=b[n-1].c;DEC=decimales(p);
   const rsiOk=(d,i)=>(I.rsi[i]-50)*d>10;
@@ -330,42 +508,18 @@ async function ruptura(key){
   const L=lectura(b.slice(-170));let head,body='',plan=null;
   if(open)plan={d:open.d,entry:open.e,stop:open.sl,risk:open.risk,tp:open.tp!=null?[open.tp]:[]};
   if(pending){const side=plan.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>La vela que acaba de cerrar rompió el nivel y cumple las reglas.</p>`;body=`<b>Entrada ahora, al precio actual</b><br>${levels(plan)}`}
-  else if(open){const side=plan.d>0?'compra':'venta';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side} que ya empezó el ${hora(open.t)}. Entrar tarde cambia el riesgo. Para ver otras zonas o temporalidades, elija «Análisis libre».</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(plan)}`}
+  else if(open){const side=plan.d>0?'compra':'venta';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side} que ya empezó el ${hora(open.t)}. Entrar tarde cambia el riesgo. Para ver otras zonas o temporalidades, elija «Análisis libre».</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(plan,1)}`}
   else{const rsi=I.rsi[n-1];head='<div class="v ESPERAR">ESPERAR</div><p>Todavía no hay señal.</p>';
     body=[[L.plan.sube,'Compra','por encima'],[L.plan.baja,'Venta','por debajo']].filter(x=>x[0]).map(([q,t,w])=>`<b class="${q.d>0?'COMPRA':'VENTA'}">${t}</b>: una vela debe cerrar ${w} de <b>${f(q.entry)}</b>. Stop ${f(q.stop)}.${c.tp?'<br><small>'+(rsiOk(q.d,n-1)?'✅':'⬜')+' RSI '+(q.d>0?'sobre 60':'bajo 40')+' (ahora '+rsi.toFixed(0)+')</small>':''}`).join('<br>')+(c.asia?`<br><small>${asia(b[n-1].t+sec)?'✅':'⬜'} Horas de Asia</small>`:'')+(c.calma?`<br><small>${calma(n-1)?'✅':'⬜'} Poco movimiento reciente</small>`:'')}
   const lines=[...L.sup.slice(0,1).map(g=>({a:b.map(()=>g.p),c:'#1fbf6a'})),...L.res.slice(0,1).map(g=>({a:b.map(()=>g.p),c:'#ff6b6b'}))];
   const info=`<span class="tag">Estrategia en prueba</span><p><b>${c.name}</b><br>${c.regla}</p><p><small>${c.nota}</small></p><b>Simulación desde ${c.desde}</b><br>${c.n} operaciones · ${c.gana} % terminaron en ganancia<br>Ganancia media: ${c.cien} $ por cada 100 $ arriesgados<br>Últimos 12 meses: ${c.rec} $<br>Peor racha: ${c.racha} pérdidas seguidas${AVISO}<small>Se escogieron entre unas 11.000 combinaciones probadas, así que parte del resultado puede ser suerte.</small>`;
   pinta(head,body,info,{plan,wait:[],p},b,lines,c.tf);
 }
-// ---------- cruce de EMAs 9/20/50 con envolvente o martillo y MACD (4 horas)
-const EMAX={
- xeur:{sym:'EURUSD',n:54,gana:43,cien:27,rec:31,racha:4},
- xgbp:{sym:'GBPUSD',n:55,gana:38,cien:12,rec:13,racha:5},
- xjpy:{sym:'USDJPY',n:63,gana:38,cien:11,rec:41,racha:7},
- xgj:{sym:'GBPJPY',n:60,gana:37,cien:10,rec:-5,racha:8}};
-const emaDe=(v,n)=>{const e=[v[0]];for(let i=1;i<v.length;i++)e[i]=e[i-1]+(v[i]-e[i-1])*2/(n+1);return e};
-function gatillo(b,i,d){const x=b[i],p=b[i-1],cuerpo=Math.abs(x.c-x.o),rango=x.h-x.l;
- const env=(x.c-x.o)*d>0&&(p.c-p.o)*d<0&&(x.c-p.o)*d>=0&&(x.o-p.c)*d<=rango*.05;
- const fav=d>0?Math.min(x.o,x.c)-x.l:x.h-Math.max(x.o,x.c),con=d>0?x.h-Math.max(x.o,x.c):Math.min(x.o,x.c)-x.l;
- const mart=fav>=2*cuerpo&&con<=Math.max(cuerpo,rango*.15)&&rango>0;
- return env?'vela envolvente':mart?(d>0?'martillo':'estrella fugaz'):null}
-function motorEma(b){const n=b.length,C=b.map(x=>x.c),e9=emaDe(C,9),e20=emaDe(C,20),e50=emaDe(C,50),a=emaDe(C,12),z=emaDe(C,26),macd=C.map((_,i)=>a[i]-z[i]),sig=emaDe(macd,9);
- const sobre=(i,d)=>(e9[i]-e20[i])*d>0&&(e9[i]-e50[i])*d>0;const cr={1:0,'-1':0};let open=null,busy=-1,pend=null;
- for(let i=60;i<n;i++){
-  if(open&&i>open.i){const d=open.d,y=b[i];if(((d>0?y.l:y.h)-open.stop)*d<=0||((d>0?y.h:y.l)-open.tp)*d>=0){open=null;busy=i}}
-  for(const d of [1,-1]){if(!sobre(i,d)){cr[d]=0;continue}if(!sobre(i-1,d))cr[d]=i;
-   if(i<40||open||!cr[d]||i-cr[d]>3||i<=busy||(macd[i]-sig[i])*d<=0)continue;
-   const g=gatillo(b,i,d);if(!g)continue;
-   let at=0;for(let j=i-13;j<=i;j++)at+=Math.max(b[j].h,b[j-1].c)-Math.min(b[j].l,b[j-1].c);at/=14;
-   let ext=d>0?Infinity:-Infinity;for(let j=i-4;j<=i;j++)ext=d>0?Math.min(ext,b[j].l):Math.max(ext,b[j].h);
-   const e=b[i].c,stop=ext-d*.2*at,risk=(e-stop)*d;if(risk<=0)continue;
-   open={d,i,entry:e,stop,risk,tp:e+d*2*risk,g,t:b[i].t};cr[d]=0;if(i===n-1)pend=open}}
- return{e9,e20,e50,macd,sig,cr,open,pend}}
 async function cruceEma(key){
   const c=EMAX[key],b=await velas(c.sym,'4h',150),n=b.length,p=b[n-1].c,R=motorEma(b);DEC=decimales(p);
   const o=R.open,plan=o?{d:o.d,entry:o.entry,stop:o.stop,risk:o.risk,tp:[o.tp]}:null;let head,body='';
   if(R.pend){const side=o.d>0?'COMPRA':'VENTA';head=`<div class="v ${side}">SEÑAL DE ${side}</div><p>Cruce confirmado con ${o.g} y MACD en la vela que acaba de cerrar.</p>`;body=`<b>Entrada ahora, al precio actual</b><br>${levels(plan)}`}
-  else if(o){const side=o.d>0?'compra':'venta';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side} que ya empezó el ${hora(o.t+14400)}. Entrar tarde cambia el riesgo.</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(plan)}`}
+  else if(o){const side=o.d>0?'compra':'venta';head=`<div class="v ESPERAR">NO ENTRAR</div><p>Hay una ${side} que ya empezó el ${hora(o.t+14400)}. Entrar tarde cambia el riesgo.</p>`;body=`<b>Operación en curso (solo seguimiento)</b><br>${levels(plan,1)}`}
   else{const i=n-1,si=v=>v?'✅':'⬜';head='<div class="v ESPERAR">ESPERAR</div><p>Todavía no hay señal.</p>';
     const d=R.cr[1]?1:R.cr[-1]?-1:(R.e9[i]>R.e20[i]?-1:1),cr=R.cr[d],hace=cr?i-cr:null,vivo=cr&&hace<=3;
     body=`<b>Qué falta para una ${d>0?'compra':'venta'}</b><br>${si(vivo)} La EMA 9 cruza ${d>0?'sobre':'bajo'} la 20 y la 50${cr?` <small>(cruzó hace ${hace} velas${vivo?'':': ya pasó el plazo, hay que esperar otro cruce'})</small>`:''}<br>${si((R.macd[i]-R.sig[i])*d>0)} MACD ${d>0?'sobre':'bajo'} su señal<br>${si(gatillo(b,i,d))} Vela envolvente o ${d>0?'martillo':'estrella fugaz'}<br><small>Las tres deben cumplirse al cierre de una vela, máximo 3 velas después del cruce.</small>`}
@@ -418,7 +572,7 @@ function cajaIA(b,tf){const d=document.createElement('div');d.className='box';
   out.textContent='La IA está leyendo el gráfico…';
   try{const res=await fetch(IA_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({activo,marco:tf,datos,estrategia:t.value.trim()})});
    const j=await res.json();if(j.texto&&!plan){guardar('orbixUso',hoy()+'|'+(usadas()+1));cupo()}out.textContent=j.texto?j.texto.replace(/\*\*/g,'').replace(/^\s*\*\s+/gm,'• '):(j.error||'La IA no respondió.')}
-  catch(e){out.textContent='No se pudo conectar con la IA. Intente de nuevo.'}
+  catch(e){out.textContent=BORRADOR?'En este borrador la IA no se conecta. En la página publicada sí funciona.':'No se pudo conectar con la IA. Intente de nuevo.'}
   bt.disabled=false}}
 const pon=()=>{opciones($('s'),lista($('a').value));if([...$('s').options].some(o=>o.value==='libre'))$('s').value='libre';ver()};
 const ver=()=>$('tfbox').style.display=$('s').value==='libre'?'':'none';
@@ -429,4 +583,107 @@ $('go').onclick=async()=>{
   catch(e){$('out').innerHTML='<div class="box warn">No se pudieron traer los precios: '+e.message.replace(/</g,'')+'</div>'}
   $('go').disabled=false;
 };
+
+// ===== PAGINA =====
+let D={ahora:0,combos:[],senales:[],velas:{}};
+const ahora=()=>BORRADOR?D.ahora:Date.now()/1000;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const NOM=Object.fromEntries(ACT.map(([k,n])=>[k,n])),CORTO={XAUUSD:'Oro',BTCUSD:'Bitcoin',USTEC:'Nasdaq 100',US30:'Dow Jones',ETHUSD:'Ethereum'},nom=s=>CORTO[s]||s;
+const TFN={'15m':'15 min','1h':'1 h','4h':'4 h'},TIPO={kz:'Kill Zones FVG',stoch:'Bollinger y estocástico',mart:'Martillo en zona',rup:'Ruptura de nivel',ema:'Cruce de tres promedios'};
+const LOTE={XAUUSD:100,BTCUSD:1,ETHUSD:1,USTEC:1,US30:1,EURUSD:1e5,GBPUSD:1e5,USDJPY:1e5,GBPJPY:1e5};
+// ---------- cuenta de la persona
+const C0={cap:500,rie:1,sp:{},lo:{}};let CU=C0;try{CU={...C0,...JSON.parse(leer('orbixCuenta')||'{}')}}catch(e){}
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return n>0?n:0},usd=x=>(x<0?'-':'')+Math.abs(x).toFixed(Math.abs(x)>=1000?0:2)+' USD',cien=x=>(x>0?'+':x<0?'-':'')+Math.abs(x*100).toFixed(0)+' $';
+const spr=s=>+CU.sp[s]||0,precio=s=>{const c=D.combos.find(c=>c.sym===s&&c.p);return c?c.p:0};
+function tamano(sym,dist){const dinero=CU.cap*CU.rie/100;if(!(dist>0)||!dinero)return'Escriba su capital, la entrada y el stop.';
+  const cambio=sym.endsWith('JPY')?precio('USDJPY'):1;if(!cambio)return'Falta el precio del dólar yen para calcular.';
+  const lote=dist*(+CU.lo[sym]||LOTE[sym])/cambio,n=Math.floor(dinero/lote*100+1e-9)/100,min=lote*.01;
+  const costo=spr(sym)?` El spread le cuesta unos ${(100*spr(sym)/dist).toFixed(0)} $ de cada 100 $ que arriesga.`:'';
+  if(n<.01)return`<b>El lote mínimo es demasiado para su cuenta.</b> Con 0.01 lotes puede perder ${usd(min)} (${(100*min/CU.cap).toFixed(1)} % de su capital) y usted quiere arriesgar ${usd(dinero)}.${costo}`;
+  return`<b>Tamaño: ${n.toFixed(2)} lotes.</b> Si toca el stop pierde unos ${usd(n*lote)} de sus ${usd(CU.cap)}.${costo}`}
+// ---------- lo que dice el agente
+const orden={entrada:0,esperar:1,curso:2,'sin datos':3};
+const falta1=c=>{const x=c.cond.find(x=>!x.ok);return x?x.t:''};
+const razon=c=>c.estado==='sin datos'?'No llegaron precios suficientes.':c.estado==='entrada'?'Se cumplieron todas las condiciones.':c.estado==='curso'?`Ya empezó el ${hora(c.op.t)}. Entrar tarde cambia el riesgo.`:falta1(c)?'Falta: '+falta1(c)[0].toLowerCase()+falta1(c).slice(1)+'.':'';
+const pil=c=>c.estado==='entrada'?[c.op.d>0?'COMPRA':'VENTA',c.op.d>0?'Compra':'Venta']:c.estado==='curso'?['cur','No entrar']:['','Esperar'];
+const combo=k=>COMBOS.find(c=>c.key===k);
+const FIL=[['todas','Todas',()=>true],['entrada','Con entrada',c=>c.estado==='entrada'],['esperar','Esperar',c=>c.estado==='esperar'],['curso','Ya empezaron',c=>c.estado==='curso']];let fil='todas',mver='guardadas';const VER={lista:false,tabla:false,evi:false},corta=(k,v,n)=>VER[k]?v:v.slice(0,n),boton=(k,v,n,t)=>v.length>n?`<p style="margin-top:12px"><button class="alt" data-mas="${k}">${VER[k]?'Ver menos':t}</button></p>`:'';
+function nivelesDe(c){const o=c.op,p=c.p,s=x=>fmt(p,x);return`<b>${o.d>0?'Compra':'Venta'}</b><br>Entrada: ${s(o.e)}<br>Stop: ${s(o.sl)}${o.sl!==o.sl0?' <small>(ya se movió a favor)</small>':''}<br>`+(o.tp.length?o.tp.map((t,i)=>`Objetivo${o.tp.length>1?' '+(i+1):''}: ${s(t)}`).join('<br>'):'Sin objetivo fijo: el stop sigue la ganancia.')}
+function pintaAgente(){
+  const cs=[...D.combos].sort((a,b)=>(orden[a.estado]-orden[b.estado])||(a.cerrado-b.cerrado)||(a.cond.filter(x=>!x.ok).length-b.cond.filter(x=>!x.ok).length)),ent=cs.filter(c=>c.estado==='entrada').length;
+  const ab=[...new Set(cs.filter(c=>!c.cerrado).map(c=>nom(c.sym)))],ce=[...new Set(cs.filter(c=>c.cerrado).map(c=>c.sym))];
+  $('nent').textContent=ent;$('nenttxt').textContent=ent===1?'entrada ahora':'entradas ahora';
+  $('estado').textContent=!cs.length?'El agente todavía no ha hecho su primera revisión.':`Última revisión: ${hora(D.ahora)}. Revisó ${cs.length} estrategias en ${new Set(cs.map(c=>c.sym)).size} activos y hay ${ent?ent+(ent===1?' entrada':' entradas'):'cero entradas'}.`+(ce.length?` Mercado cerrado en ${ce.length} activos; ${ab.length?'abierto: '+ab.join(' y ')+'.':'ninguno abierto.'}`:'');
+  $('fil').innerHTML=FIL.map(([k,t,q])=>`<button data-k="${k}" aria-pressed="${fil===k}">${t} (${cs.filter(q).length})</button>`).join('');
+  const q=FIL.find(x=>x[0]===fil)[2],v=cs.filter(q);
+  $('lista').innerHTML=corta('lista',v,6).map(c=>{const[k,t]=pil(c),m=combo(c.key),b=respaldo(c);return`<details class="fila"><summary><span class="n"><b>${nom(c.sym)}</b><small>${TIPO[m.tipo]}, ${TFN[c.tf]}</small></span><span class="pil ${k}">${t}</span><span class="pq">${esc(razon(c))}${c.cerrado?' <small>Mercado cerrado.</small>':''}</span><span class="pts" aria-label="${c.cond.filter(x=>x.ok).length} de ${c.cond.length} condiciones">${c.estado==='esperar'?c.cond.map(x=>`<i class="${x.ok?'si':''}"></i>`).join(''):''}</span></summary><div class="det"><div>${c.estado==='esperar'?`<b>Para una ${c.d>0?'compra':'venta'} necesita</b><ul>${c.cond.map(x=>`<li class="${x.ok?'si':''}">${esc(x.t)}</li>`).join('')}</ul>`:c.op?nivelesDe(c):''}${c.estado==='entrada'?`<div class="tam">${tamano(c.sym,c.op.risk)}</div>`:''}</div><div><b>Qué respaldo tiene</b><p>${b.n} operaciones simuladas desde ${b.desde}. Ganó ${b.gana} de cada 100 y dejó ${cien(b.neta)} por cada 100 $ arriesgados${spr(c.sym)?', ya con su spread':', sin contar spread'}. Peor racha: ${b.racha} pérdidas seguidas.</p><button class="alt" data-ver="${c.key}">Ver en el gráfico</button></div></div></details>`}).join('')+boton('lista',v,6,`Ver las ${v.length}`)||'<p>No hay ninguna en este grupo ahora mismo.</p>'}
+function respaldo(c){const h=BSTATS[c.key]||STATS[c.key]||RUP[c.key]||EMAX[c.key];return{n:h.n,gana:h.gana,desde:h.desde||'noviembre 2023',racha:h.racha,bruta:h.cien/100,rec:h.rec,neta:h.cien/100-(c.rt?spr(c.sym)/c.rt:0)}}
+// ---------- orbita
+const MOD=[['Vigía',50,8,()=>{const ce=new Set(D.combos.filter(c=>c.cerrado).map(c=>c.sym)).size;return`Trae los precios y revisa que sean recientes. Ahora: ${new Set(D.combos.map(c=>c.sym)).size} activos, ${ce} con el mercado cerrado.`}],
+ ['Impulso',88,27,()=>`Mide si compradores o vendedores tienen fuerza. Ahora hay fuerza a favor en ${D.combos.filter(c=>c.cond.some(x=>x.ok&&/^Fuerza/.test(x.t))).length} de las ${D.combos.filter(c=>c.cond.some(x=>/^Fuerza/.test(x.t))).length} estrategias que la piden y están esperando.`],
+ ['Niveles',90,70,()=>'Marca soportes, resistencias y zonas que el precio no ha tocado, y avisa cuando una vela las rompe.'],
+ ['Riesgo',68,93,()=>`Pone el stop y calcula el tamaño. Con ${usd(CU.cap)} y ${CU.rie} %, usted puede perder hasta ${usd(CU.cap*CU.rie/100)} por operación.`],
+ ['Memoria',30,93,()=>`Guarda cada señal antes de conocer el resultado. Lleva ${D.senales.length} guardadas.`],
+ ['Examen',10,70,()=>{const n=D.senales.filter(s=>s.done).length;return`Compara lo que pasó con lo esperado. Lleva ${n} señales terminadas; con menos de 30 por estrategia todavía no se puede sacar conclusiones.`}],
+ ['Intérprete',13,27,()=>'Es la IA. Explica en español sencillo lo que ya decidieron los demás. No inventa entradas.']];
+function pintaOrbita(){if(!$('orb').querySelector('.mod'))MOD.forEach(([n,x,y],i)=>{const b=document.createElement('button');b.className='mod';b.type='button';b.textContent=n;b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-pressed','false');b.onclick=()=>{$('orb').querySelectorAll('.mod').forEach(z=>z.setAttribute('aria-pressed',z===b));modulo=i;$('mtxt').innerHTML='<b>'+n+'.</b> '+esc(MOD[i][3]())};$('orb').append(b)});
+  $('mtxt').innerHTML='<b>'+MOD[modulo][0]+'.</b> '+esc(MOD[modulo][3]());$('orb').querySelectorAll('.mod')[modulo].setAttribute('aria-pressed','true')}
+let modulo=0;
+// ---------- memoria y respaldo
+const filas=()=>mver==='guardadas'?D.senales.map(s=>({key:s.key,sym:s.sym,d:s.d,t:s.t,e:s.e,sl:s.sl0,risk:s.risk,R:s.done?s.R:null,xt:s.xt,g:s.guardada})):D.combos.flatMap(c=>(c.T||[]).map(o=>({key:c.key,sym:c.sym,...o}))).sort((a,b)=>b.t-a.t);
+const netoDe=o=>o.R-spr(o.sym)/o.risk;
+function pintaMemoria(){const F=filas(),cer=F.filter(o=>o.R!=null),E=examen(cer.map(o=>({R:netoDe(o),risk:1})).reverse(),0),nR=D.combos.reduce((a,c)=>a+(c.T||[]).length,0);
+  $('mfil').innerHTML=[['guardadas','Guardadas antes del resultado ('+D.senales.length+')'],['repaso','Repaso de las últimas velas ('+nR+')']].map(([k,t])=>`<button data-m="${k}" aria-pressed="${mver===k}">${t}</button>`).join('');
+  $('mem').innerHTML=E.n?[[cer.length,mver==='guardadas'?'señales terminadas':'operaciones recalculadas'],[E.gana.toFixed(0)+' %','terminaron en ganancia'],[`<span class="${E.media<0?'menos':'mas'}">${cien(E.media)}</span>`,'de media por cada 100 $ arriesgados'],[E.racha,'pérdidas seguidas, la peor racha']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join(''):'';
+  $('mexp').textContent=mver==='guardadas'?(D.senales.length?'Estas son las que cuentan: se guardaron sin saber cómo terminarían.':'Está vacía. La primera señal aparecerá aquí cuando una estrategia cumpla todas sus condiciones.'):'Estas NO se guardaron antes: son las reglas aplicadas hoy a las últimas velas, para que vea cómo trabaja el agente. Son muy pocas para juzgarlo.'+(Object.values(CU.sp).some(x=>x>0)?' Ya descuentan el spread que escribió.':' No incluyen spread.');
+  $('mtab').innerHTML=F.length?`<table><thead><tr><th>Activo</th><th>Empezó</th><th>Resultado por 100 $</th></tr></thead><tbody>${corta('tabla',F,8).map(o=>`<tr><td><b>${nom(o.sym)}</b>, <span class="${o.d>0?'COMPRA':'VENTA'}">${o.d>0?'compra':'venta'}</span><br><small>${TIPO[combo(o.key).tipo]}, ${TFN[combo(o.key).tf]}</small></td><td>${hora(o.t)}</td><td class="num ${o.R==null?'':netoDe(o)>0?'mas':'menos'}">${o.R==null?'En curso':cien(netoDe(o))}</td></tr>`).join('')}</tbody></table>`+boton('tabla',F,8,`Ver las ${F.length}`):'';
+  $('csv').hidden=!F.length}
+function pintaRespaldo(){const hay=Object.values(CU.sp).some(x=>x>0);$('evsp').textContent=hay?'Ya descuenta, de forma aproximada, el spread que escribió.':'No incluye spread: escriba el suyo en «Datos de mi bróker» y verá cuánto queda.';
+  const v=D.combos.map(c=>({c,b:respaldo(c),viv:examen(D.senales.filter(s=>s.key===c.key&&s.done).map(s=>({R:s.R,risk:s.risk})),spr(c.sym))})).sort((a,b)=>b.b.neta-a.b.neta),mx=Math.max(.01,...v.map(x=>Math.abs(x.b.neta)));
+  $('evi').innerHTML=corta('evi',v,6).map(({c,b,viv})=>{const[l,h]=margen(b.gana,b.n);return`<div class="ev"><span><b>${nom(c.sym)}</b> ${TIPO[combo(c.key).tipo]}, ${TFN[c.tf]}</span><div class="bar"><i class="${b.neta<0?'neg':''}" style="width:${100*Math.abs(b.neta)/mx}%"></i></div><span class="num ${b.neta<0?'menos':''}">${cien(b.neta)}</span><small>${b.n} operaciones${b.n<100?' (pocas)':''}. Acierta ${b.gana} %; el dato real puede estar entre ${l.toFixed(0)} y ${h.toFixed(0)} %. Último tramo: ${b.rec>0?'+':''}${b.rec} $.${viv.n?` En vivo: ${viv.n} señales, ${cien(viv.media)}.`:''}</small></div>`}).join('')+boton('evi',v,6,`Ver las ${v.length}, hasta la más floja`)}
+// ---------- cuenta
+function pintaCuenta(){$('cap').value=CU.cap;$('rie').value=String(CU.rie);$('perder').textContent=usd(CU.cap*CU.rie/100);
+  $('brk').innerHTML=`<table><thead><tr><th>Activo</th><th>Spread (en precio)</th><th>1 lote equivale a</th></tr></thead><tbody>${ACT.map(([s])=>`<tr><td>${nom(s)}</td><td><input id="sp-${s}" data-sp="${s}" aria-label="Spread de ${nom(s)}" inputmode="decimal" value="${CU.sp[s]||''}" placeholder="0"></td><td><input id="lo-${s}" data-lo="${s}" aria-label="Tamaño del lote de ${nom(s)}" inputmode="decimal" value="${CU.lo[s]||LOTE[s]}"></td></tr>`).join('')}</tbody></table>`}
+const guardaCuenta=()=>{guardar('orbixCuenta',JSON.stringify(CU));$('perder').textContent=usd(CU.cap*CU.rie/100);todo();calc()};
+const todo=()=>{const ab=[...document.querySelectorAll('#lista details')].map((d,i)=>d.open?i:-1);pintaAgente();document.querySelectorAll('#lista details').forEach((d,i)=>{if(ab.includes(i))d.open=true});pintaMemoria();pintaRespaldo();pintaOrbita()};
+$('cap').onchange=e=>{CU.cap=num(e.target.value);guardaCuenta()};$('rie').onchange=e=>{CU.rie=+e.target.value;guardaCuenta()};
+$('brk').addEventListener('change',e=>{const s=e.target.dataset;if(s.sp)CU.sp={...CU.sp,[s.sp]:num(e.target.value)};if(s.lo)CU.lo={...CU.lo,[s.lo]:num(e.target.value)};guardaCuenta()});
+$('fil').onclick=e=>{const k=e.target.dataset.k;if(k){fil=k;pintaAgente()}};$('mfil').onclick=e=>{const k=e.target.dataset.m;if(k){mver=k;pintaMemoria()}};
+$('lista').addEventListener('click',e=>{const k=e.target.dataset.ver;if(!k)return;$('a').value=combo(k).sym;$('a').onchange();$('s').value=k;$('s').onchange();$('go').click();$('analizar').scrollIntoView()});
+// ---------- cuanto arriesgar
+opciones($('ca'),ACT);const calc=()=>{$('cr').innerHTML=tamano($('ca').value,Math.abs(num($('ce').value)-num($('cs').value))*(num($('ce').value)&&num($('cs').value)?1:0))};
+const ejemplo=()=>{const s=$('ca').value,c=D.combos.filter(c=>c.sym===s&&c.rt)[0]||null,p=c?c.p:precio(s);if(c){$('ce').value=fmt(p,p);$('cs').value=fmt(p,p-c.rt)}else{$('ce').value='';$('cs').value=''}calc()};
+$('ca').onchange=ejemplo;$('ce').oninput=$('cs').oninput=calc;
+// ---------- copiar
+const copiar=(t,ok,no)=>navigator.clipboard.writeText(t).then(ok,no);
+$('csv').onclick=()=>copiar(['estrategia,activo,direccion,empezo,guardada,entrada,stop,termino,resultado_R'].concat(filas().map(o=>[combo(o.key).nombre.replace(/,/g,' '),o.sym,o.d>0?'compra':'venta',new Date(o.t*1e3).toISOString(),o.g?new Date(o.g*1e3).toISOString():'no',o.e,o.sl,o.xt?new Date(o.xt*1e3).toISOString():'',o.R==null?'':o.R])).join('\n'),()=>$('csvok').textContent='Copiado. Péguelo en Excel o en una nota.',()=>$('csvok').textContent='Su navegador no dejó copiar.');
+const DOCE=[['Guardián del riesgo','calcula cuánto puede perder'],['Analista de gráficos','describe tendencia, soportes y resistencias'],['Escéptico','busca razones para no entrar'],['Calendario','le recuerda qué noticias revisar'],['Redactor de reglas','convierte su idea en una estrategia clara'],['Preparador del día','arma su lista antes de operar'],['Revisor de bitácora','encuentra errores que se repiten'],['Freno de emociones','lo detiene si quiere recuperar pérdidas'],['Traductor de términos','explica palabras de trading'],['Comparador de brókers','le dice qué preguntar antes de abrir cuenta'],['Detector de estafas','revisa ofertas sospechosas'],['Revisor de pruebas','busca trampas en un backtest']];
+$('doce').innerHTML=DOCE.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('');
+const AGENTE=`Usted es el guardián del riesgo de una persona que está aprendiendo trading. Su único trabajo es calcular cuánto puede perder y avisarle si es demasiado.
+
+Qué necesita antes de responder
+Capital de la cuenta en USD, porcentaje que quiere arriesgar, activo, si es compra o venta, entrada, stop, objetivo y cuántas unidades tiene un lote en su bróker. Si falta un dato, pídalo. No lo suponga.
+
+Cómo trabaja
+1. Revise que el stop esté del lado correcto: debajo de la entrada en una compra, encima en una venta. Si no, avise y deténgase.
+2. Dinero en riesgo = capital x porcentaje / 100.
+3. Pérdida por lote = distancia entre entrada y stop x unidades por lote. Si el par termina en JPY, divida por el precio del USDJPY y pídalo.
+4. Lotes = dinero en riesgo / pérdida por lote. Redondee hacia abajo a 0.01.
+5. Si da menos de 0.01, diga cuánto arriesga el lote mínimo de 0.01 en USD y en porcentaje, y que es más de lo que la persona pidió.
+6. Relación = distancia al objetivo / distancia al stop. Si es menor que 1, avise que puede ganar menos de lo que arriesga.
+
+Cómo responde
+En español sencillo y en este orden: cuánto puede perder, tamaño en lotes, relación entre ganancia y pérdida, y una alerta si la hay. Muestre la cuenta paso a paso en una sola línea.
+
+Límites
+No diga si debe comprar o vender. No prediga el precio. No suba el riesgo por encima de lo que pidió la persona. Si quiere arriesgar más de 2 %, explique cuánto perdería con 5 pérdidas seguidas. Recuerde que el precio puede saltar el stop y perder más. Termine con: esto no es asesoría financiera.`;
+$('ins').textContent=AGENTE;$('cop').onclick=e=>copiar(AGENTE,()=>e.target.textContent='Copiado',()=>{e.target.textContent='Ábralo y cópielo a mano';$('ins').parentElement.open=true});
+$('avisos').onsubmit=async e=>{e.preventDefault();if(BORRADOR){$('avok').textContent='En este borrador no se guarda ningún correo.';return}
+  $('avok').textContent='Enviando…';try{const r=await fetch(API+'/aviso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({correo:$('correo').value,acepta:$('acepta').checked})}),j=await r.json();$('avok').textContent=j.ok?'Listo, le escribiremos.':j.error;if(j.ok)e.target.reset()}catch(x){$('avok').textContent='No se pudo enviar. Intente de nuevo.'}};
+// ---------- arranque
+async function cargar(){try{const r=await fetch(BORRADOR?'datos.json':API+'/estado');if(!r.ok)throw 0;D={velas:{},...(await r.json())};if(!BORRADOR&&D.combos.length)D.ahora=Math.max(...D.combos.map(c=>c.ts));if(!D.senales.length)mver='repaso';todo();ejemplo()}
+  catch(e){$('estado').textContent='No se pudo leer lo que dice el agente. El análisis del gráfico sí funciona. Recargue la página en un momento.'}}
+document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.mas;if(!k)return;VER[k]=!VER[k];({lista:pintaAgente,tabla:pintaMemoria,evi:pintaRespaldo})[k]();if(!VER[k])$({lista:'agente',tabla:'memoria',evi:'evi'}[k]).scrollIntoView()});
+pintaCuenta();cargar();if(!BORRADOR)setInterval(cargar,300000);
+
 </script></body></html>
